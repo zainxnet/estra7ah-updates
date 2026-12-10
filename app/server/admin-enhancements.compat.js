@@ -3846,7 +3846,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
                             button.disabled = true;
                             _context41.p = 1;
                             _context41.n = 2;
-                            return api(action, payload());
+                            return api(action, action === 'acceptPreviousSync' ? {} : payload());
                           case 2:
                             result = _context41.v;
                             message.textContent = result.msg;
@@ -3875,7 +3875,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
                 }
               }, _loop11);
             });
-            _i9 = 0, _arr9 = [['testEverything', 'اختبار الاتصال'], ['saveEverything', 'حفظ إعدادات المزامنة']];
+            _i9 = 0, _arr9 = [['testEverything', 'اختبار الاتصال'], ['saveEverything', 'حفظ إعدادات المزامنة'], ['acceptPreviousSync', 'إيقاف المراجعات الحالية واعتماد السابق']];
           case 6:
             if (!(_i9 < _arr9.length)) {
               _context43.n = 8;

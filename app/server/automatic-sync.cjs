@@ -10,12 +10,13 @@ module.exports=function(options){
  async function tick(){await initialized;if(closed||running||changing)return;running=true;try{if(mode!=='everything')await watcher.tick();else await everything.tick();}finally{running=false;}}
  async function loop(){try{await tick();}catch(error){options.onEvent?.('المزامنة التلقائية: '+String(error.message).slice(0,300),'warning');}finally{if(!closed){const state=await base();timer=setTimeout(loop,mode==='everything'&&state.status.error?60000:1000);}}}
  if(options.autoStart!==false)timer=setTimeout(loop,10000);
- return {tick,isBusy:()=>running||changing||everything.isBusy()||watcher.isBusy(),adminReads:everything.adminReads,adminActions:everything.adminActions,
+ return {tick,isBusy:()=>running||changing||everything.isBusy()||watcher.isBusy(),adminReads:everything.adminReads,adminActions:new Set([...everything.adminActions,'acceptPreviousSync']),
  async admin(action,args=[],body={},method='GET'){
   await initialized;
   if(action==='everythingStatus'){const data=await base();data.mode=mode;data.events=(options.readEvents?.()||[]).filter(event=>/^مراقبة (Everything|FileSystemWatcher):/.test(event.msg)).slice(-100).reverse();return {body:mode!=='everything'?watcher.view(data):data};}
   if(method!=='POST')throw Error('طريقة الطلب غير صالحة');
   const requested=body.mode||mode;if(!['everything','filesystem','hybrid'].includes(requested))throw Error('اختر طريقة مزامنة صحيحة');
+  if(action==='acceptPreviousSync'){if(changing)throw Error('انتظر انتهاء تبديل الطريقة');changing=true;try{if(mode==='everything'){while(running)await new Promise(r=>setTimeout(r,50));await everything.admin(action,args,body,method);}else await watcher.acceptPrevious();return {body:{msg:'توقفت المراجعات السابقة؛ تستمر متابعة التغييرات الجديدة'}};}finally{changing=false;}}
   if(action==='clearEverythingEvents'){watcher.clear();return everything.admin(action,args,body,method);}
   if(action==='testEverything'&&requested==='filesystem'){
    const data=await base(),selected=data.available.filter(root=>body.roots?.includes(root.id));if(!selected.length)throw Error('اختر مسارًا للاختبار');
