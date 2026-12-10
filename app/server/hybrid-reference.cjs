@@ -6,7 +6,7 @@ module.exports=function({db,clock,request,queue,message}){
  CREATE TABLE IF NOT EXISTS hybrid_events(root TEXT,name TEXT,relative TEXT,created INTEGER,PRIMARY KEY(root,name));`);
  let config=null,nextRequest=0;
  function configure(value){config=value;nextRequest=0;}
- function reconnect(root){const added=db.prepare('INSERT OR IGNORE INTO hybrid_scan(root) VALUES(?)').run(root.id).changes;if(added&&db.prepare('SELECT ready FROM roots WHERE id=?').get(root.id)?.ready)db.prepare('DELETE FROM dirs WHERE root=? AND deep=1').run(root.id);db.prepare('UPDATE hybrid_scan SET due=MIN(due,?) WHERE root=?').run(clock()+30000,root.id);}
+ function reconnect(root){const ready=db.prepare('SELECT ready FROM roots WHERE id=?').get(root.id)?.ready;const added=db.prepare('INSERT OR IGNORE INTO hybrid_scan(root,due) VALUES(?,?)').run(root.id,ready?clock()+86400000:0).changes;if(added&&ready)db.prepare('DELETE FROM dirs WHERE root=? AND deep=1').run(root.id);if(!ready)db.prepare('UPDATE hybrid_scan SET due=MIN(due,?) WHERE root=?').run(clock()+30000,root.id);}
  function change(root,relative,action){if(db.prepare('SELECT ready FROM roots WHERE id=?').get(root.id)?.ready)return;db.prepare('INSERT INTO hybrid_events VALUES(?,?,?,?) ON CONFLICT(root,name) DO UPDATE SET created=MAX(created,excluded.created)').run(root.id,relative.toLowerCase(),relative,action==='Created'||action==='Renamed'?1:0);}
  function reset(root){db.prepare('DELETE FROM hybrid_names WHERE root=?').run(root.id);db.prepare("UPDATE hybrid_scan SET offset=0,total=NULL,previous='',generation=generation+1,due=? WHERE root=?").run(clock()+30000,root.id);}
  function disconnected(root){reset(root);}
@@ -49,6 +49,7 @@ module.exports=function({db,clock,request,queue,message}){
       for(const event of events){const parent=path.posix.dirname(event.relative);queue(root.id,parent==='.'?'':parent,false);}
       db.prepare('DELETE FROM hybrid_events WHERE root=?').run(root.id);db.prepare('DELETE FROM hybrid_names WHERE root=?').run(root.id);
       db.prepare("UPDATE hybrid_scan SET offset=0,total=NULL,previous='',due=? WHERE root=?").run(clock()+86400000,root.id);
+      db.prepare('UPDATE roots SET due=? WHERE id=?').run(clock()+86400000,root.id);
       message('waiting',(state.ready?'اكتملت مراجعة الفهرس؛ ستُفحص المجلدات التي تحتوي أسماء غير معروفة فقط':'اكتمل المرجع من Everything؛ جارٍ مراجعة التغييرات المحفوظة أثناء التهيئة')+' — '+root.name);
      }
     }

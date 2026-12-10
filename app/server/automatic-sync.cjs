@@ -27,8 +27,8 @@ module.exports=function(options){
   try{
    const data=await base();const payload=requested==='filesystem'?{...body,address:data.address,username:data.username,password:''}:body;
    const result=await everything.admin(action,args,payload,method);
-   // Stop the previous listener before allowing a tick in the new mode.
-   await watcher.configure([],false);
+   // configure() keeps the existing listener when roots are unchanged, and
+   // stops it when switching to Everything. A mode switch is not a disconnect.
    fs.writeFileSync(file+'.tmp',JSON.stringify({mode:requested}));fs.renameSync(file+'.tmp',file);mode=requested;
    await configure();result.body.msg='حُفظت الإعدادات؛ الطريقة المختارة: '+(mode==='filesystem'?'FileSystemWatcher':mode==='hybrid'?'Everything + FileSystemWatcher':'Everything');return result;
   }finally{changing=false;}
