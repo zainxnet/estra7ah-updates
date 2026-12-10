@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{fork}=require('node:child_process');
-module.exports=function({base,onEvent=()=>{},isSyncing=()=>false}){
+module.exports=function({base,onEvent=()=>{},isSyncing=()=>false,canRun=()=>true}){
  const dir=path.join(base,'data'),root=path.join(dir,'local-backups');fs.mkdirSync(root,{recursive:true});let busy=false,lastError='',lastAutomatic=0;
  const jobFile=path.join(dir,'backup-job.json');const backupJobs=[];
  try{const previous=JSON.parse(fs.readFileSync(jobFile,'utf8'));if(previous.status==='running'){previous.status='failed';previous.error='توقفت جلسة الخادم قبل تأكيد اكتمال النسخة';}backupJobs.push(previous);}catch{}
@@ -53,7 +53,7 @@ const restoreProgress=require('./restore-progress.cjs')(base);
  }catch(e){if(action==='restoreBackup'){restoreProgress.set({state:'failed',phase:'failed',message:'فشل الاسترجاع: '+e.message,percent:null});onEvent('فشل الاسترجاع: '+e.message,'warning');}return json({msg:'error',error:e.message},e.status||400);}
  }
  function download(name,res){if(!/^zain-[\w-]+\.(?:zain\.gz|zip)$/.test(name||''))throw Error('اسم نسخة غير صالح');const file=path.join(root,name),s=fs.statSync(file);res.writeHead(200,{'Content-Type':name.endsWith('.zip')?'application/zip':'application/gzip','Content-Length':s.size,'Content-Disposition':'attachment; filename="'+name+'"','Cache-Control':'no-store'});const input=fs.createReadStream(file);input.on('error',()=>res.destroy());res.on('close',()=>input.destroy());input.pipe(res);}
- const timer=setInterval(()=>{try{const s=JSON.parse(fs.readFileSync(path.join(dir,'speed.json'),'utf8'));if(s.isAutoBackup==='yes'&&!busy&&!maintenance.running&&Date.now()-lastAutomatic>=24*3600000){lastAutomatic=Date.now();create(false,'quick',true).catch(e=>{lastError=e.message});}}catch{}},60000);timer.unref();
+ const timer=setInterval(()=>{try{const s=JSON.parse(fs.readFileSync(path.join(dir,'speed.json'),'utf8'));if(s.isAutoBackup==='yes'&&canRun()&&!busy&&!maintenance.running&&Date.now()-lastAutomatic>=24*3600000){lastAutomatic=Date.now();create(false,'quick',true).catch(e=>{lastError=e.message});}}catch{}},60000);timer.unref();
  return {handle,create,monitor:()=>({job:backupJobs.at(-1)||null,restore:restoreProgress.read(),busy,lastError,maintenance:{running:maintenance.running,action:maintenance.action,phase:maintenance.phase,error:maintenance.error}}),isBusy:()=>busy||maintenance.running,isMaintaining:()=>maintenance.running,close:()=>clearInterval(timer),rawActions:new Set(['remoteBackups','localBackups','saveDatabase','backupNow','download','restoreBackup','backupStatus','scanDatabase','optimizeDatabase','databaseMaintenanceStatus'])};
 };
 module.exports.applyPending=require('./restore-state.cjs');

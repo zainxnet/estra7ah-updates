@@ -355,8 +355,8 @@ const server = http.createServer(async (req, res) => {
       if(req.method!=='POST'||!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||req.headers['x-zain-control']!==controlToken)return respond(res,{},403);
       if(updateClosing)return respond(res,{error:'التحديث قيد التنفيذ'},409);
       updateClosing=true;
-      const reason=require('./update-gate.cjs')({ready,syncJobs:services?.syncJobs()||[],metadataJobs:metadata?.jobs()||[],isBusy:trailers?.isBusy()||backups?.isBusy()||!!folderIcons?.status().running||!!folderIcons?.status().queued||activeUpdateRequests>0,pendingRestore:fs.existsSync(path.join(data,'pending-restore.json'))});
-      if(reason){updateClosing=false;return respond(res,{error:reason},409);}
+      try{await require('./update-gate.cjs').drain(()=>({ready,syncJobs:services?.syncJobs()||[],metadataJobs:metadata?.jobs()||[],backupBusy:backups?.isBusy(),trailersBusy:trailers?.isBusy(),iconsBusy:!!folderIcons?.status().running||!!folderIcons?.status().queued,activeRequests:activeUpdateRequests,pendingRestore:fs.existsSync(path.join(data,'pending-restore.json'))}));}
+      catch(e){updateClosing=false;return respond(res,{error:e.message},409);}
       respond(res,{ok:true});setTimeout(shutdown,100);return;
     }
     if(updateClosing)return respond(res,{error:'جارٍ تحديث البرنامج؛ أعد المحاولة بعد قليل'},503);
@@ -471,7 +471,7 @@ server.listen(port, config.bind, async () => {
     });
     startupMessage='جار إكمال تشغيل الخدمات';startupInfo.phase='services';startupInfo.percent=null;reportStartup({state:'running',phase:'services',message:startupMessage},true);await startupTick();if(stopping)throw Error('توقف تجهيز الفهرس');
     speed=require('./speed.cjs')({dir:data});
-    backups=require('./backups.cjs')({base,isSyncing:()=>[...services.syncJobs(),...(metadata?.jobs()||[])].some(j=>['running','queued'].includes(j.status)),onEvent:(msg,type)=>admin?.recordEvent(msg,type,'backup')});
+    backups=require('./backups.cjs')({base,canRun:()=>!updateClosing&&!stopping,isSyncing:()=>[...services.syncJobs(),...(metadata?.jobs()||[])].some(j=>['running','queued'].includes(j.status)),onEvent:(msg,type)=>admin?.recordEvent(msg,type,'backup')});
     gemini=require('./gemini-search.cjs')({dir:data});
     const extensions = [content,itemAdmin,speed,gemini,require('./path-checks.cjs')({sections,services})];
     admin = require('./admin.cjs')({ dir: data, sections, settings, port, services, extensions, backups });
