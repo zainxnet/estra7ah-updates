@@ -180,7 +180,10 @@ async function ui(root,{open=true}={}){
    if(req.method==='GET'&&req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}).end(page(nonce));return;}
    if(req.method!=='POST'||req.headers['x-update-session']!==key||req.headers.origin&&req.headers.origin!==origin)return respond(res,{error:'طلب غير مصرح'},403);
    lastRequest=Date.now();let bytes='';for await(const chunk of req){bytes+=chunk;if(bytes.length>4096)return respond(res,{error:'طلب كبير'},413);}
-   const body=JSON.parse(bytes||'{}'),action=req.url.slice(5);
+   // Reject malformed requests without overwriting the installation's outcome.
+   let body;try{body=JSON.parse(bytes||'{}');}catch{return respond(res,{error:'طلب التحديث غير صالح؛ أعد فتح نافذة التحديث والمحاولة.'},400);}
+   if(!body||typeof body!=='object'||Array.isArray(body))return respond(res,{error:'بيانات طلب التحديث غير صالحة'},400);
+   const action=req.url.startsWith('/api/')?req.url.slice(5):'';
    if(action==='state')return respond(res,state);
    if(closing)return respond(res,{error:'جارٍ إغلاق نافذة التحديث'},409);
    if(state.busy)return respond(res,{error:'انتظر انتهاء عملية التحديث'},409);

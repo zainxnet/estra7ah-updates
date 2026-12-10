@@ -93,9 +93,9 @@ module.exports=function({base,getItem,getKey,onEvent=()=>{},request,runTool=exec
    const item=getItem(String(body.id||''));if(!require('./metadata.cjs').supportsMetadata(item))throw fail('اختر فيلمًا أو مسلسلًا',400);
    const pending=jobs.find(j=>active(j)&&(j.itemId===item.id||j.folder===path.resolve(item.path)));if(pending)return {body:{msg:'ok',jobId:pending.id}};
    if(jobs.filter(active).length>=20)throw fail('انتظر اكتمال بعض مهام تحميل الإعلانات',409);
-   const job={id:crypto.randomUUID(),itemId:item.id,name:item.name,folder:path.resolve(item.path),status:'queued',message:'الإعلان في انتظار التنزيل',percent:0};jobs.push(job);while(jobs.length>50&&!active(jobs[0]))jobs.shift();queue.push(job);onEvent('أضيف إعلان إلى قائمة التنزيل: '+item.name,'success');setImmediate(pump);return {body:{msg:'ok',jobId:job.id}};
+   const job={id:crypto.randomUUID(),itemId:item.id,name:item.name,folder:path.resolve(item.path),status:'queued',message:'الإعلان في انتظار التنزيل',percent:0};jobs.push(job);queue.push(job);onEvent('أضيف إعلان إلى قائمة التنزيل: '+item.name,'success');setImmediate(pump);return {body:{msg:'ok',jobId:job.id}};
   },
-  isBusy:()=>jobs.some(active),jobs:publicJobs,
+  cancelItems(ids){const selected=new Set(ids);jobs.filter(j=>selected.has(j.itemId)).forEach(cancel);},cancelAll(){jobs.forEach(cancel);},isBusy:()=>jobs.some(active),jobs:publicJobs,
   idle:async()=>{while(running||queue.length)await new Promise(r=>setTimeout(r,20));},
   close:async()=>{closed=true;jobs.forEach(cancel);queue.length=0;while(running)await new Promise(r=>setTimeout(r,20));}
  };

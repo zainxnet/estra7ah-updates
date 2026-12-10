@@ -1221,7 +1221,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function _selectCandidate() {
     _selectCandidate = _asyncToGenerator(_regenerator().m(function _callee11(input, candidate, status, current) {
-      var name, selected, c, setter, event, heading, details, timeout, r, rows, _t0;
+      var name, selected, c, setter, heading, details, timeout, r, rows, _t0;
       return _regenerator().w(function (_context12) {
         while (1) switch (_context12.p = _context12.n) {
           case 0:
@@ -1245,12 +1245,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             localController = c;
             setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
             setter.call(input, name);
-            event = new Event('input', {
-              bubbles: true
-            });
-            event.zainAdvancedSelection = true;
-            input.dispatchEvent(event);
-            window.dispatchEvent(new CustomEvent('zain-search-select', {
+            window.dispatchEvent(new CustomEvent('zain-search-pending', {
               detail: {
                 query: name
               }
@@ -1294,6 +1289,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             throw Error('تعذر قراءة نتائج البحث المحلي.');
           case 8:
+            window.dispatchEvent(new CustomEvent('zain-search-select', {
+              detail: {
+                query: name,
+                items: rows
+              }
+            }));
             status.textContent = rows.length ? 'تظهر النتائج المتاحة أدناه.' : 'لا توجد نتائج في الاستراحة؛ جرّب اسمًا آخر أو عدّل البحث.';
             _context12.n = 11;
             break;
@@ -1306,6 +1307,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             return _context12.a(2);
           case 10:
+            window.dispatchEvent(new CustomEvent('zain-search-select', {
+              detail: {
+                query: name,
+                items: []
+              }
+            }));
             status.textContent = _t0.name === 'AbortError' ? 'تأخر البحث المحلي؛ الاسم موجود في صندوق البحث ويمكنك إعادة المحاولة.' : _t0.message;
           case 11:
             _context12.p = 11;
@@ -1622,21 +1629,27 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return _regenerator().w(function (_context20) {
         while (1) switch (_context20.p = _context20.n) {
           case 0:
-            if (!(location.pathname !== '/admin/items' || document.getElementById('zain-gemini-settings') || settingBusy)) {
+            if (!(new URLSearchParams(location.search).get('view') === 'trailers')) {
               _context20.n = 1;
               break;
             }
             return _context20.a(2);
           case 1:
-            host = (_document$querySelect = document.querySelector('.left-menu .items')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.parentElement;
-            if (host) {
+            if (!(location.pathname !== '/admin/items' || document.getElementById('zain-gemini-settings') || settingBusy)) {
               _context20.n = 2;
               break;
             }
             return _context20.a(2);
           case 2:
+            host = (_document$querySelect = document.querySelector('.left-menu .items')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.parentElement;
+            if (host) {
+              _context20.n = 3;
+              break;
+            }
+            return _context20.a(2);
+          case 3:
             settingBusy = true;
-            _context20.p = 3;
+            _context20.p = 4;
             _submit = function _submit3() {
               _submit = _asyncToGenerator(_regenerator().m(function _callee16(action) {
                 var value, _t16;
@@ -1698,21 +1711,21 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               key.placeholder = configured ? 'المفتاح محفوظ؛ اتركه فارغًا للاحتفاظ به' : 'أدخل مفتاح Gemini API';
               help.textContent = configured ? 'مفتاح Gemini محفوظ على السيرفر. يمكنك فحصه أو إدخال مفتاح بديل.' : 'لم يتم حفظ مفتاح Gemini بعد. مفتاح TMDB الموجود في الصفحة مخصص لبيانات الأفلام وصور الممثلين.';
             };
-            _context20.n = 4;
+            _context20.n = 5;
             return fetch('/admin/api/getGeminiSettings', {
               credentials: 'same-origin'
             });
-          case 4:
+          case 5:
             response = _context20.v;
             if (response.ok) {
-              _context20.n = 5;
+              _context20.n = 6;
               break;
             }
             return _context20.a(2);
-          case 5:
-            _context20.n = 6;
-            return response.json();
           case 6:
+            _context20.n = 7;
+            return response.json();
+          case 7:
             current = _context20.v;
             area = el('details');
             area.id = 'zain-gemini-settings';
@@ -1884,14 +1897,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               submit('saveGeminiSettings');
             };
             test.onclick = () => submit('testGeminiKey');
-          case 7:
-            _context20.p = 7;
-            settingBusy = false;
-            return _context20.f(7);
           case 8:
+            _context20.p = 8;
+            settingBusy = false;
+            return _context20.f(8);
+          case 9:
             return _context20.a(2);
         }
-      }, _callee17, null, [[3,, 7, 8]]);
+      }, _callee17, null, [[4,, 8, 9]]);
     }));
     return _settings.apply(this, arguments);
   }
@@ -2030,14 +2043,6 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
           plus.setAttribute('aria-label', 'خيارات العنصر');
           plus.setAttribute('aria-expanded', 'false');
           host.appendChild(plus);
-        }
-        if (!host.querySelector('.zain-trailer')) {
-          var trailer = el('button', '↓');
-          trailer.type = 'button';
-          trailer.className = 'ic zain-more-action zain-trailer';
-          trailer.title = 'تحميل إعلان داخل مجلد المحتوى';
-          trailer.setAttribute('aria-label', 'تحميل إعلان');
-          host.appendChild(trailer);
         }
         for (var _i6 = 0, _arr6 = [['markItemNew', 'إضافة إلى الجديد', '↑', '#22864c'], ['cancelItemNew', 'إلغاء الجديد', '↶', '#a96b29']]; _i6 < _arr6.length; _i6++) {
           var _arr6$_i = _slicedToArray(_arr6[_i6], 4),
@@ -2532,20 +2537,26 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
       return _regenerator().w(function (_context35) {
         while (1) switch (_context35.p = _context35.n) {
           case 0:
-            if (!(location.pathname !== '/admin/items')) {
+            if (!(new URLSearchParams(location.search).get('view') === 'trailers')) {
               _context35.n = 1;
               break;
             }
             return _context35.a(2);
           case 1:
-            select = Array.from(document.querySelectorAll('.items-cont select')).find(node => !node.closest('#zain-gemini-settings'));
-            if (select) {
+            if (!(location.pathname !== '/admin/items')) {
               _context35.n = 2;
               break;
             }
             return _context35.a(2);
           case 2:
-            _context35.p = 2;
+            select = Array.from(document.querySelectorAll('.items-cont select')).find(node => !node.closest('#zain-gemini-settings'));
+            if (select) {
+              _context35.n = 3;
+              break;
+            }
+            return _context35.a(2);
+          case 3:
+            _context35.p = 3;
             appendRow = function _appendRow(row, parent, trail) {
               var id = String(row.id);
               if (visited.has(id)) return;
@@ -2595,36 +2606,36 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               parent.append(branch);
             };
             if (!zainSectionRows.length) {
-              _context35.n = 3;
+              _context35.n = 4;
               break;
             }
             _t31 = zainSectionRows;
-            _context35.n = 5;
+            _context35.n = 6;
             break;
-          case 3:
-            _context35.n = 4;
-            return sectionRows();
           case 4:
-            _t31 = _context35.v;
+            _context35.n = 5;
+            return sectionRows();
           case 5:
+            _t31 = _context35.v;
+          case 6:
             rows = _t31;
             if (Date.now() - zainSectionRowsAt >= 10000) sectionRows().then(() => refreshItemStructure()).catch(() => {});
             if (!(!select.isConnected || location.pathname !== '/admin/items')) {
-              _context35.n = 6;
+              _context35.n = 7;
               break;
             }
             return _context35.a(2);
-          case 6:
+          case 7:
             signature = JSON.stringify(rows.map(row => [String(row.id), row.name, row.in_section, row.order]));
             widget = select._zainSectionWidget;
             if (!(widget && widget.host.isConnected && widget.signature === signature)) {
-              _context35.n = 7;
+              _context35.n = 8;
               break;
             }
             select.style.setProperty('display', 'none', 'important');
             widget.sync();
             return _context35.a(2);
-          case 7:
+          case 8:
             if (widget) widget.host.remove();
             if (!document.getElementById('zain-section-tree-style')) {
               _style = el('style');
@@ -2767,15 +2778,15 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             if (previous !== selected) select.dispatchEvent(new Event('change', {
               bubbles: true
             }));
-            _context35.n = 9;
+            _context35.n = 10;
             break;
-          case 8:
-            _context35.p = 8;
-            _t32 = _context35.v;
           case 9:
+            _context35.p = 9;
+            _t32 = _context35.v;
+          case 10:
             return _context35.a(2);
         }
-      }, _callee31, null, [[2, 8]]);
+      }, _callee31, null, [[3, 9]]);
     }));
     return _enhanceSectionFilter.apply(this, arguments);
   }
@@ -3075,11 +3086,11 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
   }
   function _poll() {
     _poll = _asyncToGenerator(_regenerator().m(function _callee32() {
-      var active, option, rows, ids, _status, jobs, states, byId, changed, _iterator28, _step28, _row4$card$querySelec, _row4, _item, picture, reload, becameSaved, _iterator29, _step29, job, _iterator34, _step34, id, _key, _iterator30, _step30, _job, _iterator35, _step35, _id2, _key2, updated, _iterator31, _step31, item, _iterator32, _step32, row, img, url, _iterator33, _step33, _id3, _t33, _t34, _t35, _t36;
+      var active, option, rows, ids, _status, jobs, states, byId, changed, _iterator28, _step28, _row4$card$querySelec, _row4, _item, picture, reload, becameSaved, _iterator29, _step29, job, _iterator34, _step34, id, _key, _iterator30, _step30, _job, _iterator35, _step35, _id2, _key2, updated, _iterator31, _step31, item, _iterator32, _step32, row, img, url, _iterator33, _step33, _id3, _t33, _t34;
       return _regenerator().w(function (_context36) {
         while (1) switch (_context36.p = _context36.n) {
           case 0:
-            if (!(location.pathname !== '/admin/items')) {
+            if (!(location.pathname !== '/admin/items' || new URLSearchParams(location.search).get('view') === 'trailers')) {
               _context36.n = 1;
               break;
             }
@@ -3119,50 +3130,32 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             automaticEnabled = _status.automaticEnabled !== false;
             active = jobs.some(job => job.status === 'queued' || job.status === 'running');
             render(jobs);
-            _context36.p = 5;
-            _context36.n = 6;
-            return pollTrailers();
-          case 6:
-            _t33 = _context36.v;
-            if (_t33) {
-              _context36.n = 7;
-              break;
-            }
-            _t33 = active;
-          case 7:
-            active = _t33;
-            _context36.n = 9;
-            break;
-          case 8:
-            _context36.p = 8;
-            _t34 = _context36.v;
-          case 9:
             if (!ids.length) {
-              _context36.n = 21;
+              _context36.n = 16;
               break;
             }
-            _context36.n = 10;
+            _context36.n = 5;
             return api('getItemSyncState/' + encodeURIComponent(ids.slice(0, 200).join(',')));
-          case 10:
+          case 5:
             states = _context36.v;
             byId = new Map((states.items || []).map(item => [item.id, item]));
             changed = new Set();
             _iterator28 = _createForOfIteratorHelper(rows);
-            _context36.p = 11;
+            _context36.p = 6;
             _iterator28.s();
-          case 12:
+          case 7:
             if ((_step28 = _iterator28.n()).done) {
-              _context36.n = 15;
+              _context36.n = 10;
               break;
             }
             _row4 = _step28.value;
             _item = byId.get(_row4.id);
             if (!(!_item || !_row4.card.isConnected || cardId(_row4.card) !== _row4.id)) {
-              _context36.n = 13;
+              _context36.n = 8;
               break;
             }
-            return _context36.a(3, 14);
-          case 13:
+            return _context36.a(3, 9);
+          case 8:
             picture = _row4.card.querySelector('.img'), reload = (_row4$card$querySelec = _row4.card.querySelector('.lni-reload')) === null || _row4$card$querySelec === void 0 ? void 0 : _row4$card$querySelec.closest('.ic');
             if (picture) {
               if (!picture.getAttribute('data-zain-src') && !/\/ItemImage\//i.test(picture.getAttribute('src') || '')) {
@@ -3179,21 +3172,21 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               reload.classList.toggle('ok', !_item.hasContent);
               reload.title = 'تحديث البيانات وترجمتها وإعادة إنشاء الأيقونة بالعربية';
             }
-          case 14:
+          case 9:
+            _context36.n = 7;
+            break;
+          case 10:
             _context36.n = 12;
             break;
-          case 15:
-            _context36.n = 17;
-            break;
-          case 16:
-            _context36.p = 16;
-            _t35 = _context36.v;
-            _iterator28.e(_t35);
-          case 17:
-            _context36.p = 17;
+          case 11:
+            _context36.p = 11;
+            _t33 = _context36.v;
+            _iterator28.e(_t33);
+          case 12:
+            _context36.p = 12;
             _iterator28.f();
-            return _context36.f(17);
-          case 18:
+            return _context36.f(12);
+          case 13:
             _iterator29 = _createForOfIteratorHelper(jobs);
             try {
               for (_iterator29.s(); !(_step29 = _iterator29.n()).done;) {
@@ -3245,12 +3238,12 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               _iterator30.f();
             }
             if (!changed.size) {
-              _context36.n = 20;
+              _context36.n = 15;
               break;
             }
-            _context36.n = 19;
+            _context36.n = 14;
             return api('getItemSyncState/' + encodeURIComponent(Array.from(changed).join(',')) + '/content');
-          case 19:
+          case 14:
             updated = _context36.v;
             _iterator31 = _createForOfIteratorHelper(updated.items || []);
             try {
@@ -3281,7 +3274,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             } finally {
               _iterator32.f();
             }
-          case 20:
+          case 15:
             _iterator33 = _createForOfIteratorHelper(fresh.keys());
             try {
               for (_iterator33.s(); !(_step33 = _iterator33.n()).done;) {
@@ -3293,23 +3286,23 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             } finally {
               _iterator33.f();
             }
-          case 21:
-            _context36.n = 23;
+          case 16:
+            _context36.n = 18;
             break;
-          case 22:
-            _context36.p = 22;
-            _t36 = _context36.v;
-            notice = _t36.message;
+          case 17:
+            _context36.p = 17;
+            _t34 = _context36.v;
+            notice = _t34.message;
             render([]);
-          case 23:
-            _context36.p = 23;
+          case 18:
+            _context36.p = 18;
             polling = false;
             nextPoll = Date.now() + (document.hidden ? 10000 : active ? 1000 : 5000);
-            return _context36.f(23);
-          case 24:
+            return _context36.f(18);
+          case 19:
             return _context36.a(2);
         }
-      }, _callee32, null, [[11, 16, 17, 18], [5, 8], [3, 22, 23, 24]]);
+      }, _callee32, null, [[6, 11, 12, 13], [3, 17, 18, 19]]);
     }));
     return _poll.apply(this, arguments);
   }
@@ -3685,7 +3678,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
   function _mount() {
     _mount = _asyncToGenerator(_regenerator().m(function _callee38() {
       var _host2;
-      var target, _host, data, title, activityBox, dash, fields, field, modeLabel, modeSelect, _i7, _arr7, _arr7$_i, value, text, option, note, everythingNote, showMode, selected, allLabel, allBox, syncAll, _iterator39, _step39, root, label, box, message, payload, _loop11, _i9, _arr9, live, missing, log, _t41;
+      var target, _host, data, title, activityBox, dash, fields, field, modeLabel, modeSelect, _i7, _arr7, _arr7$_i, value, text, option, note, everythingNote, showMode, selected, allLabel, allBox, syncAll, _iterator39, _step39, root, label, box, message, payload, _loop11, _i9, _arr9, live, missing, log, _t39;
       return _regenerator().w(function (_context43) {
         while (1) switch (_context43.p = _context43.n) {
           case 0:
@@ -3846,7 +3839,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
                     button.textContent = text;
                     button.style.cssText = 'padding:10px 18px;border:0;border-radius:18px;background:#218a64;color:white;margin:6px;cursor:pointer';
                     button.onclick = _asyncToGenerator(_regenerator().m(function _callee37() {
-                      var result, _t40;
+                      var result, _t38;
                       return _regenerator().w(function (_context41) {
                         while (1) switch (_context41.p = _context41.n) {
                           case 0:
@@ -3865,8 +3858,8 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
                             break;
                           case 3:
                             _context41.p = 3;
-                            _t40 = _context41.v;
-                            message.textContent = _t40.message;
+                            _t38 = _context41.v;
+                            message.textContent = _t38.message;
                           case 4:
                             _context41.p = 4;
                             button.disabled = false;
@@ -3917,7 +3910,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             break;
           case 9:
             _context43.p = 9;
-            _t41 = _context43.v;
+            _t39 = _context43.v;
           case 10:
             _context43.p = 10;
             busy = false;
@@ -4026,7 +4019,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
     clear.textContent = 'مسح السجل السابق';
     clear.style.cssText = 'margin-inline-start:10px;padding:6px 12px;background:#9f3f4b;color:white;border:0;border-radius:6px;cursor:pointer';
     clear.onclick = _asyncToGenerator(_regenerator().m(function _callee33() {
-      var _t37;
+      var _t35;
       return _regenerator().w(function (_context37) {
         while (1) switch (_context37.p = _context37.n) {
           case 0:
@@ -4044,8 +4037,8 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             break;
           case 4:
             _context37.p = 4;
-            _t37 = _context37.v;
-            clear.textContent = _t37.message;
+            _t35 = _context37.v;
+            clear.textContent = _t35.message;
           case 5:
             _context37.p = 5;
             clear.disabled = false;
@@ -4102,7 +4095,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
       download.textContent = 'ملف مساعد لإضافة المسارات غير المفهرسة فقط';
       download.style.cssText = 'padding:10px 16px;background:#218a64;color:white;border:0;border-radius:8px;cursor:pointer';
       download.onclick = _asyncToGenerator(_regenerator().m(function _callee34() {
-        var result, url, link, _t38;
+        var result, url, link, _t36;
         return _regenerator().w(function (_context38) {
           while (1) switch (_context38.p = _context38.n) {
             case 0:
@@ -4129,8 +4122,8 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               break;
             case 3:
               _context38.p = 3;
-              _t38 = _context38.v;
-              download.textContent = _t38.message;
+              _t36 = _context38.v;
+              download.textContent = _t36.message;
             case 4:
               _context38.p = 4;
               download.disabled = false;
@@ -4169,7 +4162,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
         var copy = document.createElement('button');
         copy.textContent = 'نسخ المسار';
         copy.onclick = _asyncToGenerator(_regenerator().m(function _callee35() {
-          var _t39;
+          var _t37;
           return _regenerator().w(function (_context39) {
             while (1) switch (_context39.p = _context39.n) {
               case 0:
@@ -4197,7 +4190,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
                 break;
               case 4:
                 _context39.p = 4;
-                _t39 = _context39.v;
+                _t37 = _context39.v;
                 input.focus();
                 input.select();
                 copy.textContent = 'المسار محدد؛ اضغط Ctrl+C';
@@ -4226,7 +4219,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
   function _refreshStatus() {
     _refreshStatus = _asyncToGenerator(_regenerator().m(function _callee39() {
       var _host3;
-      var current, _data, s, activityBox, icon, now, _t42;
+      var current, _data, s, activityBox, icon, now, _t40;
       return _regenerator().w(function (_context44) {
         while (1) switch (_context44.p = _context44.n) {
           case 0:
@@ -4260,7 +4253,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             break;
           case 5:
             _context44.p = 5;
-            _t42 = _context44.v;
+            _t40 = _context44.v;
             if (current === host && current.isConnected) {
               current.querySelector('#zain-everything-live').textContent = 'تعذر تحديث حالة المتابعة؛ ستعاد المحاولة';
               activityBox = current.querySelector('#zain-everything-activity');

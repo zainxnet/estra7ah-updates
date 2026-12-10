@@ -406,6 +406,7 @@ const server = http.createServer(async (req, res) => {
     if(route==='/zain/section-genres'){const id=url.searchParams.get('id'),rows=[...(sectionItems.get(id)||[])].map(id=>items.get(id)).filter(Boolean),genres=[...new Set(rows.flatMap(item=>require('./genre-filter.cjs').genres(item)))].sort((a,b)=>a.localeCompare(b,'ar'));return respond(res,{genres});}
     if(route==='/zain/navigation')return respond(res,require('./navigation.cjs')(sections,settings.home_sections));
     if(route==='/zain/database-maintenance.js')return stream(req,res,path.join(__dirname,'database-maintenance.compat.js'));
+    if(route==='/zain/trailer-library.js')return stream(req,res,path.join(__dirname,'trailer-library.compat.js'));
     if(route==='/zain/admin-enhancements.js')return stream(req,res,path.join(__dirname,'admin-enhancements.compat.js'));
     if(route==='/zain/public-carousel.js')return stream(req,res,path.join(__dirname,'public-carousel.compat.js'));
     if (route === '/zain/exclusive-logo') {const id=url.searchParams.get('id'),file=items.has(id)&&exclusiveArtwork.logoFile(id);if(!file)return respond(res,{},404);return stream(req,res,file);}
@@ -429,7 +430,7 @@ const server = http.createServer(async (req, res) => {
       let html = await fs.promises.readFile(path.join(web, 'index.html'), 'utf8');
       html = html.replace('</head>','<meta name="estra7ah-version" content="'+release.version+'"></head>');
       html = html.replace('<title>Estra7ah Manager</title>', '<title>استراحة زين</title>').replace('<head>', '<head><script>window.estra7ahserver=location.hostname;window.estra7ahport=location.port||80;</script><script src="/zain/browser-polyfills.js"></script><script src="/zain/dashboard-bridge.js"></script>');
-      html=html.replace('</body>','<link rel="prefetch" href="/static/js/12.41b0cf3e.chunk.js" as="script"><link rel="prefetch" href="/static/css/12.24adbb42.chunk.css" as="style"><script defer src="/zain/desktop-bridge.js"></script><script defer src="/zain/folder-client.js"></script><script defer src="/zain/public-details.js?v=4"></script><script defer src="/zain/artwork-refresh.js"></script><script defer src="/zain/exclusive-hero.js?v=2"></script><script defer src="/zain/admin-enhancements.js"></script><script defer src="/zain/public-carousel.js"></script><script defer src="/zain/exclusive.js?v=3"></script></body>');
+      html=html.replace('</body>','<link rel="prefetch" href="/static/js/12.41b0cf3e.chunk.js" as="script"><link rel="prefetch" href="/static/css/12.24adbb42.chunk.css" as="style"><script defer src="/zain/desktop-bridge.js"></script><script defer src="/zain/folder-client.js"></script><script defer src="/zain/public-details.js?v=4"></script><script defer src="/zain/artwork-refresh.js"></script><script defer src="/zain/exclusive-hero.js?v=2"></script><script defer src="/zain/admin-enhancements.js"></script><script defer src="/zain/trailer-library.js"></script><script defer src="/zain/public-carousel.js"></script><script defer src="/zain/exclusive.js?v=3"></script></body>');
       if (route === '/admin' || route.startsWith('/admin/')) html = html.replace('</body>', '<script defer src="/zain/admin-status.js"></script><script defer src="/zain/database-maintenance.js"></script></body>');
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(req.method === 'HEAD' ? '' : html); return;
     }
@@ -494,6 +495,7 @@ server.listen(port, config.bind, async () => {
     trailers=require('./trailers.cjs')({base,getItem:id=>{const item=items.get(id);return item?require('./movie-folder.cjs')(sharedCatalog.view(item),sectionRow(item.sectionId)):null;},getKey:()=>admin.getMetadataKey()||source.settings?.api_key||'',onEvent:(msg,type)=>admin.recordEvent(msg,type,'trailer')});
     extensions.push(trailers);
     automaticTrailers=require('./automatic-trailers.cjs')({dir:data,getItem:id=>items.get(id),trailers,canRun:()=>ready&&!stopping&&!updateClosing&&!backups?.isBusy()&&![...services.syncJobs(),...(metadata?.jobs()||[])].some(j=>['queued','running'].includes(j.status)),onEvent:(msg,type)=>admin.recordEvent(msg,type,'trailer')});
+    extensions.push(require('./trailer-library.cjs')({dir:data,getItems:()=>sharedCatalog.unique(topRows()),getSections:()=>sections,getItem:id=>{const item=items.get(id);return item?require('./movie-folder.cjs')(sharedCatalog.view(item),sectionRow(item.sectionId)):null;},trailers,automatic:automaticTrailers}));
     operations = require('./operations.cjs')({ dir: data, items, sections, services, readEvents: admin.readEvents, clearEvents: admin.clearEvents, metadata,recordEvent:admin.recordEvent });
     extensions.push(operations);
     const movieState=require('./everything-movie-state.cjs')({items,byMediaPath,scannedAliases,isDeleted:(sectionId,folder,id)=>itemAdmin.isManuallyDeletedMovie(sectionId,folder,id)});
