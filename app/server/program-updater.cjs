@@ -219,3 +219,5 @@ if(require.main===module&&process.argv[2]==='release-stale-lock'){try{console.lo
 module.exports.lifecycle=lifecycle;
 
 module.exports.waitForReady=waitForReady;
+
+if(require.main===module&&process.argv[2]==='ui-headless')ui(process.argv[3]||path.resolve(__dirname,'..'),{open:false}).catch(e=>{console.error(e.message);process.exitCode=1;});

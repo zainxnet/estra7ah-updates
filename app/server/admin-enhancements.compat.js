@@ -3616,6 +3616,19 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
       link = source.cloneNode(false);
       link.id = 'zain-automatic-link';
       link.href = pageHref;
+      link.onclick = e => {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (location.pathname + location.search !== pageHref) {
+          history.pushState({
+            key: Date.now().toString(36)
+          }, '', pageHref);
+          dispatchEvent(new PopStateEvent('popstate', {
+            state: history.state
+          }));
+        }
+        mount();
+      };
       var icon = document.createElement('div');
       icon.className = 'icon';
       icon.textContent = '⟳';
@@ -4277,6 +4290,10 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
     }));
     return _refreshStatus.apply(this, arguments);
   }
+  addEventListener('popstate', () => {
+    mount();
+    refreshStatus();
+  });
   setInterval(() => {
     mount();
     refreshStatus();
