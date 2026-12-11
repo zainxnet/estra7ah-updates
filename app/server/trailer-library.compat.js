@@ -129,10 +129,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _requestTrailer.apply(this, arguments);
   }
   function _requestTrailer() {
-    _requestTrailer = _asyncToGenerator(_regenerator().m(function _callee13(id, name, note) {
+    _requestTrailer = _asyncToGenerator(_regenerator().m(function _callee14(id, name, note) {
       var show, result, _t0;
-      return _regenerator().w(function (_context13) {
-        while (1) switch (_context13.p = _context13.n) {
+      return _regenerator().w(function (_context14) {
+        while (1) switch (_context14.p = _context14.n) {
           case 0:
             show = (text, error = false) => {
               actionNotes.set(id, {
@@ -145,16 +145,16 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               }
             };
             show('جارٍ إرسال طلب التحميل…');
-            _context13.p = 1;
-            _context13.n = 2;
+            _context14.p = 1;
+            _context14.n = 2;
             return api('queueTrailerLibrary', {
               mode: 'retry',
               id
             });
           case 2:
-            result = _context13.v;
+            result = _context14.v;
             if (result.total) {
-              _context13.n = 3;
+              _context14.n = 3;
               break;
             }
             throw Error('لم يُضف طلب تحميل: الإعلان موجود بالفعل أو لم يعد العنصر متاحًا.');
@@ -162,20 +162,20 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             show('أُضيف للانتظار؛ يبدأ عند توفر عامل التحميل.');
             status.textContent = 'أُضيف إعلان «' + name + '» إلى الانتظار؛ تابع حالته في السجل.';
             lastLog = '';
-            _context13.n = 4;
+            _context14.n = 4;
             return tick();
           case 4:
-            _context13.n = 6;
+            _context14.n = 6;
             break;
           case 5:
-            _context13.p = 5;
-            _t0 = _context13.v;
+            _context14.p = 5;
+            _t0 = _context14.v;
             show(_t0.message, true);
             throw _t0;
           case 6:
-            return _context13.a(2);
+            return _context14.a(2);
         }
-      }, _callee13, null, [[1, 5]]);
+      }, _callee14, null, [[1, 5]]);
     }));
     return _requestTrailer.apply(this, arguments);
   }
@@ -192,30 +192,30 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _load.apply(this, arguments);
   }
   function _load() {
-    _load = _asyncToGenerator(_regenerator().m(function _callee14() {
+    _load = _asyncToGenerator(_regenerator().m(function _callee15() {
       var current, result, _iterator, _step, _loop, _t1;
-      return _regenerator().w(function (_context15) {
-        while (1) switch (_context15.p = _context15.n) {
+      return _regenerator().w(function (_context16) {
+        while (1) switch (_context16.p = _context16.n) {
           case 0:
             current = ++generation;
-            _context15.n = 1;
+            _context16.n = 1;
             return api('trailerLibrary', filters());
           case 1:
-            result = _context15.v;
+            result = _context16.v;
             if (!(current !== generation || !enabled())) {
-              _context15.n = 2;
+              _context16.n = 2;
               break;
             }
-            return _context15.a(2);
+            return _context16.a(2);
           case 2:
             ids = result.items.map(i => i.id);
             grid.replaceChildren();
             _iterator = _createForOfIteratorHelper(result.items);
-            _context15.p = 3;
+            _context16.p = 3;
             _loop = _regenerator().m(function _loop() {
               var i, card, img, note, saved, download;
-              return _regenerator().w(function (_context14) {
-                while (1) switch (_context14.n) {
+              return _regenerator().w(function (_context15) {
+                while (1) switch (_context15.n) {
                   case 0:
                     i = _step.value;
                     card = el('article');
@@ -238,40 +238,40 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     card.append(note);
                     grid.append(card);
                   case 1:
-                    return _context14.a(2);
+                    return _context15.a(2);
                 }
               }, _loop);
             });
             _iterator.s();
           case 4:
             if ((_step = _iterator.n()).done) {
-              _context15.n = 6;
+              _context16.n = 6;
               break;
             }
-            return _context15.d(_regeneratorValues(_loop()), 5);
+            return _context16.d(_regeneratorValues(_loop()), 5);
           case 5:
-            _context15.n = 4;
+            _context16.n = 4;
             break;
           case 6:
-            _context15.n = 8;
+            _context16.n = 8;
             break;
           case 7:
-            _context15.p = 7;
-            _t1 = _context15.v;
+            _context16.p = 7;
+            _t1 = _context16.v;
             _iterator.e(_t1);
           case 8:
-            _context15.p = 8;
+            _context16.p = 8;
             _iterator.f();
-            return _context15.f(8);
+            return _context16.f(8);
           case 9:
             count.textContent = Math.min(offset + 100, result.total) + ' / ' + result.total;
             prev.disabled = offset === 0;
             next.disabled = offset + 100 >= result.total;
             lastList = Date.now();
           case 10:
-            return _context15.a(2);
+            return _context16.a(2);
         }
-      }, _callee14, null, [[3, 7, 8, 9]]);
+      }, _callee15, null, [[3, 7, 8, 9]]);
     }));
     return _load.apply(this, arguments);
   }
@@ -279,23 +279,23 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _queue.apply(this, arguments);
   }
   function _queue() {
-    _queue = _asyncToGenerator(_regenerator().m(function _callee15(mode) {
+    _queue = _asyncToGenerator(_regenerator().m(function _callee16(mode) {
       var r;
-      return _regenerator().w(function (_context16) {
-        while (1) switch (_context16.n) {
+      return _regenerator().w(function (_context17) {
+        while (1) switch (_context17.n) {
           case 0:
-            _context16.n = 1;
+            _context17.n = 1;
             return api('queueTrailerLibrary', _objectSpread(_objectSpread({}, filters()), {}, {
               mode,
               ids
             }));
           case 1:
-            r = _context16.v;
+            r = _context17.v;
             status.textContent = 'أضيف ' + r.total + ' عنصر إلى قائمة تنزيل الإعلانات.';
           case 2:
-            return _context16.a(2);
+            return _context17.a(2);
         }
-      }, _callee15);
+      }, _callee16);
     }));
     return _queue.apply(this, arguments);
   }
@@ -447,21 +447,40 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }
       }, _callee7);
     })));
-    button(actions, 'مزامنة شاملة للعناصر المعروضة', () => queue('visible'));
-    button(actions, 'تجهيز أحدث 100 عنصر ناقص', () => queue('newest'));
-    button(actions, 'مزامنة كل العناصر بدون محتوى', () => queue('all'));
-    button(actions, 'إيقاف تحميل الإعلانات', _asyncToGenerator(_regenerator().m(function _callee8() {
+    button(actions, 'إعادة التحقق للعناصر المعروضة', _asyncToGenerator(_regenerator().m(function _callee8() {
+      var r;
       return _regenerator().w(function (_context8) {
         while (1) switch (_context8.n) {
           case 0:
             _context8.n = 1;
-            return api('stopTrailerLibrary', {});
+            return api('recheckTrailerLibrary', {
+              ids
+            });
           case 1:
-            status.textContent = 'أُلغيت التحميلات الحالية والمعلقة؛ يستمر تنزيل إعلان المحتوى الجديد لاحقًا.';
+            r = _context8.v;
+            status.textContent = 'بدأ التحقق من ' + r.total + ' عنصر؛ يُفحص مجلد واحد في كل مرة.';
+            _context8.n = 2;
+            return load();
           case 2:
             return _context8.a(2);
         }
       }, _callee8);
+    })));
+    button(actions, 'مزامنة شاملة للعناصر المعروضة', () => queue('visible'));
+    button(actions, 'تجهيز أحدث 100 عنصر ناقص', () => queue('newest'));
+    button(actions, 'مزامنة كل العناصر بدون محتوى', () => queue('all'));
+    button(actions, 'إيقاف تحميل الإعلانات', _asyncToGenerator(_regenerator().m(function _callee9() {
+      return _regenerator().w(function (_context9) {
+        while (1) switch (_context9.n) {
+          case 0:
+            _context9.n = 1;
+            return api('stopTrailerLibrary', {});
+          case 1:
+            status.textContent = 'أُلغيت التحميلات الحالية والمعلقة؛ يستمر تنزيل إعلان المحتوى الجديد لاحقًا.';
+          case 2:
+            return _context9.a(2);
+        }
+      }, _callee9);
     })));
     host.append(actions, el('p', 'هذه الأزرار تنزّل الإعلانات الناقصة فقط. الإعلان الفاشل يُستثنى حتى تطلب إعادة تحميله من بطاقته يدويًا.'));
     status = el('p');
@@ -531,61 +550,61 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     systemStatus.setAttribute('role', 'status');
     system.append(systemStatus);
     system.append(el('h3', 'تحديث نظام الاستراحة'));
-    var check = button(system, 'فحص تحديث نظام الاستراحة', _asyncToGenerator(_regenerator().m(function _callee9() {
+    var check = button(system, 'فحص تحديث نظام الاستراحة', _asyncToGenerator(_regenerator().m(function _callee0() {
       var _t5;
-      return _regenerator().w(function (_context9) {
-        while (1) switch (_context9.n) {
+      return _regenerator().w(function (_context0) {
+        while (1) switch (_context0.n) {
           case 0:
             _t5 = renderSystem;
-            _context9.n = 1;
+            _context0.n = 1;
             return api('checkSystemUpdate', {});
           case 1:
-            _t5(_context9.v);
+            _t5(_context0.v);
           case 2:
-            return _context9.a(2);
+            return _context0.a(2);
         }
-      }, _callee9);
+      }, _callee0);
     })));
-    var systemInstall = button(system, 'تنزيل وتثبيت تحديث الاستراحة', _asyncToGenerator(_regenerator().m(function _callee0() {
+    var systemInstall = button(system, 'تنزيل وتثبيت تحديث الاستراحة', _asyncToGenerator(_regenerator().m(function _callee1() {
       var _t6, _t7;
-      return _regenerator().w(function (_context0) {
-        while (1) switch (_context0.p = _context0.n) {
+      return _regenerator().w(function (_context1) {
+        while (1) switch (_context1.p = _context1.n) {
           case 0:
             localStorage.setItem('zain-system-install', '1');
-            _context0.p = 1;
+            _context1.p = 1;
             _t6 = renderSystem;
-            _context0.n = 2;
+            _context1.n = 2;
             return api('installSystemUpdate', {});
           case 2:
-            _t6(_context0.v);
-            _context0.n = 4;
+            _t6(_context1.v);
+            _context1.n = 4;
             break;
           case 3:
-            _context0.p = 3;
-            _t7 = _context0.v;
+            _context1.p = 3;
+            _t7 = _context1.v;
             localStorage.removeItem('zain-system-install');
             throw _t7;
           case 4:
-            return _context0.a(2);
+            return _context1.a(2);
         }
-      }, _callee0, null, [[1, 3]]);
+      }, _callee1, null, [[1, 3]]);
     })));
     systemInstall.hidden = true;
-    var recover = button(system, 'استعادة الإصدار السابق وتشغيل الاستراحة', _asyncToGenerator(_regenerator().m(function _callee1() {
+    var recover = button(system, 'استعادة الإصدار السابق وتشغيل الاستراحة', _asyncToGenerator(_regenerator().m(function _callee10() {
       var _t8;
-      return _regenerator().w(function (_context1) {
-        while (1) switch (_context1.n) {
+      return _regenerator().w(function (_context10) {
+        while (1) switch (_context10.n) {
           case 0:
             localStorage.setItem('zain-system-install', '1');
             _t8 = renderSystem;
-            _context1.n = 1;
+            _context10.n = 1;
             return api('recoverSystemUpdate', {});
           case 1:
-            _t8(_context1.v);
+            _t8(_context10.v);
           case 2:
-            return _context1.a(2);
+            return _context10.a(2);
         }
-      }, _callee1);
+      }, _callee10);
     })));
     recover.hidden = true;
     var polling = false;
@@ -603,72 +622,72 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return _pollSystem.apply(this, arguments);
     }
     function _pollSystem() {
-      _pollSystem = _asyncToGenerator(_regenerator().m(function _callee12() {
+      _pollSystem = _asyncToGenerator(_regenerator().m(function _callee13() {
         var _host2;
         var r, _r$progress, health, _t9;
-        return _regenerator().w(function (_context12) {
-          while (1) switch (_context12.p = _context12.n) {
+        return _regenerator().w(function (_context13) {
+          while (1) switch (_context13.p = _context13.n) {
             case 0:
               if (!(polling || !updatesPage() || !((_host2 = host) !== null && _host2 !== void 0 && _host2.isConnected))) {
-                _context12.n = 1;
+                _context13.n = 1;
                 break;
               }
-              return _context12.a(2);
+              return _context13.a(2);
             case 1:
               polling = true;
-              _context12.p = 2;
-              _context12.n = 3;
+              _context13.p = 2;
+              _context13.n = 3;
               return api('systemUpdateState');
             case 3:
-              r = _context12.v;
+              r = _context13.v;
               renderSystem(r);
               if (!(localStorage.getItem('zain-system-install') && !r.busy)) {
-                _context12.n = 7;
+                _context13.n = 7;
                 break;
               }
               if (!(r.error || r.pending)) {
-                _context12.n = 4;
+                _context13.n = 4;
                 break;
               }
               localStorage.removeItem('zain-system-install');
-              _context12.n = 7;
+              _context13.n = 7;
               break;
             case 4:
               if (!(((_r$progress = r.progress) === null || _r$progress === void 0 ? void 0 : _r$progress.percent) === 100 && !r.changes)) {
-                _context12.n = 7;
+                _context13.n = 7;
                 break;
               }
-              _context12.n = 5;
+              _context13.n = 5;
               return fetch('/zain/health', {
                 cache: 'no-store'
               }).then(r => r.json());
             case 5:
-              health = _context12.v;
+              health = _context13.v;
               if (!health.ready) {
-                _context12.n = 7;
+                _context13.n = 7;
                 break;
               }
               localStorage.removeItem('zain-system-install');
               systemStatus.textContent = 'اكتمل التحديث والتحقق من تشغيل الاستراحة؛ جارٍ فتحها…';
-              _context12.n = 6;
+              _context13.n = 6;
               return api('finishSystemUpdate', {});
             case 6:
               location.assign('/');
             case 7:
-              _context12.n = 9;
+              _context13.n = 9;
               break;
             case 8:
-              _context12.p = 8;
-              _t9 = _context12.v;
+              _context13.p = 8;
+              _t9 = _context13.v;
               systemStatus.textContent = localStorage.getItem('zain-system-install') ? 'جارٍ تحديث الاستراحة أو إعادة تشغيلها؛ ستتم إعادة الاتصال تلقائيًا.' : _t9.message;
             case 9:
-              _context12.p = 9;
+              _context13.p = 9;
               polling = false;
-              return _context12.f(9);
+              return _context13.f(9);
             case 10:
-              return _context12.a(2);
+              return _context13.a(2);
           }
-        }, _callee12, null, [[2, 8, 9, 10]]);
+        }, _callee13, null, [[2, 8, 9, 10]]);
       }));
       return _pollSystem.apply(this, arguments);
     }
@@ -685,42 +704,42 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     var tool = el('div');
     tool.append(el('h3', 'تحديث أداة الإعلانات'));
     var version;
-    var install = button(tool, 'تنزيل وتحديث أداة الإعلانات', _asyncToGenerator(_regenerator().m(function _callee10() {
-      var r;
-      return _regenerator().w(function (_context10) {
-        while (1) switch (_context10.n) {
-          case 0:
-            status.textContent = 'جارٍ تنزيل أداة الإعلانات والتحقق منها…';
-            _context10.n = 1;
-            return api('installTrailerTool', {
-              version
-            });
-          case 1:
-            r = _context10.v;
-            status.textContent = r.message;
-            install.hidden = true;
-          case 2:
-            return _context10.a(2);
-        }
-      }, _callee10);
-    })));
-    install.hidden = true;
-    button(tool, 'فحص تحديث أداة الإعلانات', _asyncToGenerator(_regenerator().m(function _callee11() {
+    var install = button(tool, 'تنزيل وتحديث أداة الإعلانات', _asyncToGenerator(_regenerator().m(function _callee11() {
       var r;
       return _regenerator().w(function (_context11) {
         while (1) switch (_context11.n) {
           case 0:
+            status.textContent = 'جارٍ تنزيل أداة الإعلانات والتحقق منها…';
             _context11.n = 1;
-            return api('checkTrailerTool');
+            return api('installTrailerTool', {
+              version
+            });
           case 1:
             r = _context11.v;
-            version = r.latest;
-            install.hidden = !r.available;
-            status.textContent = 'أداة الإعلانات: ' + (r.current || 'غير مثبتة') + ' — ' + (r.available ? 'يتوفر ' + r.latest + ' (' + (r.size / 1048576).toFixed(1) + ' ميجابايت)' : 'محدثة');
+            status.textContent = r.message;
+            install.hidden = true;
           case 2:
             return _context11.a(2);
         }
       }, _callee11);
+    })));
+    install.hidden = true;
+    button(tool, 'فحص تحديث أداة الإعلانات', _asyncToGenerator(_regenerator().m(function _callee12() {
+      var r;
+      return _regenerator().w(function (_context12) {
+        while (1) switch (_context12.n) {
+          case 0:
+            _context12.n = 1;
+            return api('checkTrailerTool');
+          case 1:
+            r = _context12.v;
+            version = r.latest;
+            install.hidden = !r.available;
+            status.textContent = 'أداة الإعلانات: ' + (r.current || 'غير مثبتة') + ' — ' + (r.available ? 'يتوفر ' + r.latest + ' (' + (r.size / 1048576).toFixed(1) + ' ميجابايت)' : 'محدثة');
+          case 2:
+            return _context12.a(2);
+        }
+      }, _callee12);
     })));
     host.append(tool);
     parent.prepend(host);
@@ -729,15 +748,15 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     return _tick.apply(this, arguments);
   }
   function _tick() {
-    _tick = _asyncToGenerator(_regenerator().m(function _callee16() {
+    _tick = _asyncToGenerator(_regenerator().m(function _callee17() {
       var _host5, _host7;
       var _host3, old, _host4, anchor, link, icon, title, nav, _host6, data, _iterator2, _step2, s, signature, _data$jobsTotal, _data$pendingTotal, labels, activeIds, _iterator3, _step3, _loop2, _iterator4, _step4, _loop3, _iterator5, _step5, _loop4, _t10, _t11, _t12, _t13;
-      return _regenerator().w(function (_context20) {
-        while (1) switch (_context20.p = _context20.n) {
+      return _regenerator().w(function (_context21) {
+        while (1) switch (_context21.p = _context21.n) {
           case 0:
             updatesNavigation();
             if (!updatesPage()) {
-              _context20.n = 1;
+              _context21.n = 1;
               break;
             }
             document.body.classList.add('zain-trailers-view');
@@ -752,7 +771,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               generation++;
               mountUpdates();
             }
-            return _context20.a(2);
+            return _context21.a(2);
           case 1:
             if (((_host5 = host) === null || _host5 === void 0 ? void 0 : _host5.dataset.updates) === 'true') {
               host.remove();
@@ -798,32 +817,32 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             document.body.classList.toggle('zain-trailers-view', enabled());
             if (enabled()) {
-              _context20.n = 2;
+              _context21.n = 2;
               break;
             }
             (_host6 = host) === null || _host6 === void 0 || _host6.remove();
             host = null;
             generation++;
-            return _context20.a(2);
+            return _context21.a(2);
           case 2:
             if (!((_host7 = host) !== null && _host7 !== void 0 && _host7.isConnected)) mount();
             if (!(!host || busy || document.hidden)) {
-              _context20.n = 3;
+              _context21.n = 3;
               break;
             }
-            return _context20.a(2);
+            return _context21.a(2);
           case 3:
             busy = true;
-            _context20.p = 4;
-            _context20.n = 5;
+            _context21.p = 4;
+            _context21.n = 5;
             return api('trailerLibraryStatus');
           case 5:
-            data = _context20.v;
+            data = _context21.v;
             if (enabled()) {
-              _context20.n = 6;
+              _context21.n = 6;
               break;
             }
-            return _context20.a(2);
+            return _context21.a(2);
           case 6:
             if (section.options.length === 1) {
               _iterator2 = _createForOfIteratorHelper(data.sections);
@@ -840,7 +859,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             signature = JSON.stringify([data.jobs, data.pending, data.failed]);
             if (!(signature !== lastLog)) {
-              _context20.n = 29;
+              _context21.n = 29;
               break;
             }
             lastLog = signature;
@@ -854,11 +873,11 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               cancelled: 'أُلغي'
             }, activeIds = new Set(data.jobs.filter(j => ['queued', 'running'].includes(j.status)).map(j => j.itemId));
             _iterator3 = _createForOfIteratorHelper(data.jobs.slice(-100).reverse());
-            _context20.p = 7;
+            _context21.p = 7;
             _loop2 = _regenerator().m(function _loop2() {
               var j, row;
-              return _regenerator().w(function (_context17) {
-                while (1) switch (_context17.n) {
+              return _regenerator().w(function (_context18) {
+                while (1) switch (_context18.n) {
                   case 0:
                     j = _step3.value;
                     row = el('p', (labels[j.status] || j.status) + ' — ' + j.name + ' — ' + j.message + (j.percent ? ' ' + j.percent + '%' : ''));
@@ -868,38 +887,38 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     }));
                     log.append(row);
                   case 1:
-                    return _context17.a(2);
+                    return _context18.a(2);
                 }
               }, _loop2);
             });
             _iterator3.s();
           case 8:
             if ((_step3 = _iterator3.n()).done) {
-              _context20.n = 10;
+              _context21.n = 10;
               break;
             }
-            return _context20.d(_regeneratorValues(_loop2()), 9);
+            return _context21.d(_regeneratorValues(_loop2()), 9);
           case 9:
-            _context20.n = 8;
+            _context21.n = 8;
             break;
           case 10:
-            _context20.n = 12;
+            _context21.n = 12;
             break;
           case 11:
-            _context20.p = 11;
-            _t10 = _context20.v;
+            _context21.p = 11;
+            _t10 = _context21.v;
             _iterator3.e(_t10);
           case 12:
-            _context20.p = 12;
+            _context21.p = 12;
             _iterator3.f();
-            return _context20.f(12);
+            return _context21.f(12);
           case 13:
             _iterator4 = _createForOfIteratorHelper(data.pending.slice(0, 100));
-            _context20.p = 14;
+            _context21.p = 14;
             _loop3 = _regenerator().m(function _loop3() {
               var item, row;
-              return _regenerator().w(function (_context18) {
-                while (1) switch (_context18.n) {
+              return _regenerator().w(function (_context19) {
+                while (1) switch (_context19.n) {
                   case 0:
                     item = _step4.value;
                     if (!activeIds.has(item.id)) {
@@ -910,45 +929,45 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                       log.append(row);
                     }
                   case 1:
-                    return _context18.a(2);
+                    return _context19.a(2);
                 }
               }, _loop3);
             });
             _iterator4.s();
           case 15:
             if ((_step4 = _iterator4.n()).done) {
-              _context20.n = 17;
+              _context21.n = 17;
               break;
             }
-            return _context20.d(_regeneratorValues(_loop3()), 16);
+            return _context21.d(_regeneratorValues(_loop3()), 16);
           case 16:
-            _context20.n = 15;
+            _context21.n = 15;
             break;
           case 17:
-            _context20.n = 19;
+            _context21.n = 19;
             break;
           case 18:
-            _context20.p = 18;
-            _t11 = _context20.v;
+            _context21.p = 18;
+            _t11 = _context21.v;
             _iterator4.e(_t11);
           case 19:
-            _context20.p = 19;
+            _context21.p = 19;
             _iterator4.f();
-            return _context20.f(19);
+            return _context21.f(19);
           case 20:
             _iterator5 = _createForOfIteratorHelper(data.failed || []);
-            _context20.p = 21;
+            _context21.p = 21;
             _loop4 = _regenerator().m(function _loop4() {
               var f, row, note;
-              return _regenerator().w(function (_context19) {
-                while (1) switch (_context19.n) {
+              return _regenerator().w(function (_context20) {
+                while (1) switch (_context20.n) {
                   case 0:
                     f = _step5.value;
                     if (!data.jobs.some(j => j.itemId === f.id && j.status === 'failed')) {
-                      _context19.n = 1;
+                      _context20.n = 1;
                       break;
                     }
-                    return _context19.a(2, 1);
+                    return _context20.a(2, 1);
                   case 1:
                     row = el('p', 'فشل سابقًا — ' + (f.name || f.id) + ' — ' + f.message);
                     row.style.color = '#ffcca0';
@@ -958,61 +977,61 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     row.append(note);
                     log.append(row);
                   case 2:
-                    return _context19.a(2);
+                    return _context20.a(2);
                 }
               }, _loop4);
             });
             _iterator5.s();
           case 22:
             if ((_step5 = _iterator5.n()).done) {
-              _context20.n = 25;
+              _context21.n = 25;
               break;
             }
-            return _context20.d(_regeneratorValues(_loop4()), 23);
+            return _context21.d(_regeneratorValues(_loop4()), 23);
           case 23:
-            if (!_context20.v) {
-              _context20.n = 24;
+            if (!_context21.v) {
+              _context21.n = 24;
               break;
             }
-            return _context20.a(3, 24);
+            return _context21.a(3, 24);
           case 24:
-            _context20.n = 22;
+            _context21.n = 22;
             break;
           case 25:
-            _context20.n = 27;
+            _context21.n = 27;
             break;
           case 26:
-            _context20.p = 26;
-            _t12 = _context20.v;
+            _context21.p = 26;
+            _t12 = _context21.v;
             _iterator5.e(_t12);
           case 27:
-            _context20.p = 27;
+            _context21.p = 27;
             _iterator5.f();
-            return _context20.f(27);
+            return _context21.f(27);
           case 28:
             if (!data.jobs.length && !data.pending.length && !(data.failed || []).length) log.append(el('p', 'لا توجد مهام تحميل في هذه الجلسة.'));
           case 29:
             if (!(Date.now() - lastList > 8000)) {
-              _context20.n = 30;
+              _context21.n = 30;
               break;
             }
-            _context20.n = 30;
+            _context21.n = 30;
             return load();
           case 30:
-            _context20.n = 32;
+            _context21.n = 32;
             break;
           case 31:
-            _context20.p = 31;
-            _t13 = _context20.v;
+            _context21.p = 31;
+            _t13 = _context21.v;
             if (status) status.textContent = _t13.message;
           case 32:
-            _context20.p = 32;
+            _context21.p = 32;
             busy = false;
-            return _context20.f(32);
+            return _context21.f(32);
           case 33:
-            return _context20.a(2);
+            return _context21.a(2);
         }
-      }, _callee16, null, [[21, 26, 27, 28], [14, 18, 19, 20], [7, 11, 12, 13], [4, 31, 32, 33]]);
+      }, _callee17, null, [[21, 26, 27, 28], [14, 18, 19, 20], [7, 11, 12, 13], [4, 31, 32, 33]]);
     }));
     return _tick.apply(this, arguments);
   }
