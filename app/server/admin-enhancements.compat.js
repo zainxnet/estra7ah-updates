@@ -1593,7 +1593,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     clearTimeout(debounce);
     clear();
     var input = e.target;
-    debounce = setTimeout(() => search(input), 1500);
+    debounce = setTimeout(() => search(input), 2500);
   });
   setInterval(() => {
     if (!document.querySelector('.search-items-count')) {

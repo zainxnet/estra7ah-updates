@@ -99,7 +99,7 @@ t.default=function(){
  }
  function change(){
   var text=input.current.value;clearTimeout(timer.current);generation.current++;store.change(snapshot,text);setGroups([]);setBusy(Boolean(text.trim()));setError('');
-  timer.current=setTimeout(function(){search(text);},1500);
+  timer.current=setTimeout(function(){search(text);},2500);
  }
  React.useEffect(function(){
   mounted.current=true;store.activate(snapshot);if(input.current)input.current.value=snapshot.query;store.restore(snapshot);
