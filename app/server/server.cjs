@@ -259,13 +259,15 @@ async function image(req, res, action, id) {
 }
 function allowedHost(host, selectedPort=port) { const hosts = new Set(['127.0.0.1', 'localhost', ...Object.values(os.networkInterfaces()).flat().filter(Boolean).map(x => x.address)]); return [...hosts].some(address => host === (address.includes(':') ? '[' + address + ']' : address) + (selectedPort===80?'':':'+selectedPort) || host === (address.includes(':') ? '[' + address + ']' : address) + ':' + selectedPort); }
 const publicAttempts = new Map();
-async function publicBody(req) {
+async function publicBody(req, limitMessages=true) {
   if (!require('./same-origin.cjs')(req)) { const error = Error('Cross-origin change rejected'); error.status = 403; throw error; }
+  if(limitMessages){
   const now = Date.now();
   for (const [key, entry] of publicAttempts) if (entry.until <= now) publicAttempts.delete(key);
   const key = req.socket.remoteAddress, entry = publicAttempts.get(key) || { count: 0, until: now + 60000 };
   if (entry.count >= 10 || (!publicAttempts.has(key) && publicAttempts.size >= 10000)) { const error = Error('انتظر دقيقة قبل إرسال رسائل أخرى'); error.status = 429; throw error; }
   entry.count++; publicAttempts.set(key, entry);
+  }
   let size = 0; const chunks = [];
   for await (const chunk of req) { size += chunk.length; if (size > 65536) { const error = Error('الطلب أكبر من الحد المسموح'); error.status = 413; throw error; } chunks.push(chunk); }
   const text = Buffer.concat(chunks).toString('utf8'), type = req.headers['content-type'] || '';
@@ -396,7 +398,7 @@ const server = http.createServer(async (req, res) => {
     }
     operations?.trackRequest(req);
     if (route.startsWith('/api/')) return await api(req, res, route.slice(5).split('/'));
-    if(route==='/zain/advanced-search'){if(req.method!=='POST')return respond(res,{},405);try{return respond(res,await gemini.search(await publicBody(req),req.socket.remoteAddress))}catch(e){return respond(res,{error:e.message},e.status||500)}}
+    if(route==='/zain/advanced-search'){if(req.method!=='POST')return respond(res,{},405);try{return respond(res,await gemini.search(await publicBody(req,false),req.socket.remoteAddress))}catch(e){return respond(res,{error:e.message},e.status||500)}}
     if (!['GET', 'HEAD'].includes(req.method)) return respond(res, {}, 405);
     if (route === '/zain/browser-polyfills.js') return stream(req,res,path.join(__dirname,'browser-polyfills.js'));
     if (route === '/zain/folder-client.js') return stream(req,res,path.join(__dirname,'folder-client.js'));

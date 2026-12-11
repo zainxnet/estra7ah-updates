@@ -1593,7 +1593,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     clearTimeout(debounce);
     clear();
     var input = e.target;
-    debounce = setTimeout(() => search(input), 700);
+    debounce = setTimeout(() => search(input), 1500);
   });
   setInterval(() => {
     if (!document.querySelector('.search-items-count')) {
@@ -1601,6 +1601,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       if (box) clear();
     }
   }, 1500);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && e.target.matches('.search-items-count .search-bar input')) {
+      e.preventDefault();
+      clearTimeout(debounce);
+      search(e.target);
+    }
+  });
   var settingBusy = false;
   function geminiRequest(_x17, _x18) {
     return _geminiRequest.apply(this, arguments);

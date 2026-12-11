@@ -99,16 +99,18 @@ t.default=function(){
  }
  function change(){
   var text=input.current.value;clearTimeout(timer.current);generation.current++;store.change(snapshot,text);setGroups([]);setBusy(Boolean(text.trim()));setError('');
-  timer.current=setTimeout(function(){search(text);},250);
+  timer.current=setTimeout(function(){search(text);},1500);
  }
  React.useEffect(function(){
   mounted.current=true;store.activate(snapshot);if(input.current)input.current.value=snapshot.query;store.restore(snapshot);
   if(snapshot.query)search(snapshot.query);
   function selected(event){var text=event.detail&&event.detail.query;if(typeof text!=='string'||text.length>1200||!input.current)return;input.current.value=text;clearTimeout(timer.current);store.change(snapshot,text);generation.current++;setGroups([]);if(Array.isArray(event.detail.items)){var found=group(event.detail.items);setGroups(found);setBusy(false);setError('');store.results(snapshot,text,found);}else search(text);}
   function pending(event){clearTimeout(timer.current);generation.current++;store.change(snapshot,event.detail.query);setGroups([]);setBusy(true);setError('');}
+  function submit(event){if(event.key==='Enter'&&!event.isComposing&&event.target===input.current){event.preventDefault();clearTimeout(timer.current);search(input.current.value);}}
+  document.addEventListener('keydown',submit);
   window.addEventListener('zain-search-pending',pending);
   window.addEventListener('zain-search-select',selected);
-  return function(){window.removeEventListener('zain-search-pending',pending);window.removeEventListener('zain-search-select',selected);mounted.current=false;generation.current++;clearTimeout(timer.current);store.deactivate(snapshot);};
+  return function(){document.removeEventListener('keydown',submit);window.removeEventListener('zain-search-pending',pending);window.removeEventListener('zain-search-select',selected);mounted.current=false;generation.current++;clearTimeout(timer.current);store.deactivate(snapshot);};
  },[]);
  return jsx.jsxs('div',{children:[jsx.jsx(Header.a,{}),jsx.jsxs('div',{className:'search-items-count ',children:[jsx.jsx('div',{className:'bg-all'}),jsx.jsx('div',{className:'search-bar',children:jsx.jsx(Grid.Grid,{fluid:true,children:jsx.jsx(Grid.Row,{children:jsx.jsx(Grid.Col,{xs:12,md:12,children:jsx.jsx(Input.a,{localref:input,defaultValue:snapshot.query,title:'ادخل كلمة للبحث',type:'text',required:false,icon:'search',name:'',onChange:change,style:{width:'90%'}})})})})}),busy&&groups.length===0&&jsx.jsx('div',{style:{padding:20},children:'يتم البحث ...'}),error&&jsx.jsx('div',{role:'alert',style:{padding:20},children:error}),groups.map(function(row){return jsx.jsx(Rows.a,{size:'small',data:{title:row.groupName,icon:'pin'},items:row.items,type:'movie',image:'ItemImage/',centerIcon:'play'},row.groupName);})]}),jsx.jsx('div',{style:{clear:'both'}})]});
 }}`;
