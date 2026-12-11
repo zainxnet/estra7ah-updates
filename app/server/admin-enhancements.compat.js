@@ -1199,7 +1199,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             box.id = 'zain-advanced-search';
             box.dir = 'rtl';
             box.style.cssText = 'margin:20px auto;padding:22px;background:#202638;color:white;border-radius:12px;max-width:900px';
-            box.append(el('h3', 'لم نجد أي محتوى'));
+            box.append(el('h3', 'جارٍ البحث عن أسماء مطابقة…'));
             stage = el('div');
             box.append(stage);
             input.closest('.search-bar').after(box);
@@ -1330,16 +1330,31 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function _run() {
     _run = _asyncToGenerator(_regenerator().m(function _callee12(stage, input, q, kind, category, current) {
-      var c, timer, r, v, candidates, heading, list, status, details, _iterator9, _step9, _loop5, answer, retry, _t10, _t11;
+      var _box;
+      var c, timer, r, v, attempt, candidates, heading, list, status, details, _iterator9, _step9, _loop5, answer, _box2, retry, _t10, _t11;
       return _regenerator().w(function (_context15) {
         while (1) switch (_context15.p = _context15.n) {
           case 0:
+            if (!(!currentInput(input, current) || input.value.trim() !== q)) {
+              _context15.n = 1;
+              break;
+            }
+            return _context15.a(2);
+          case 1:
+            if (controller) controller.abort();
+            if ((_box = box) !== null && _box !== void 0 && _box.querySelector('h3')) box.querySelector('h3').textContent = 'جارٍ البحث عن أسماء مطابقة…';
             stage.replaceChildren(el('p', 'جارٍ البحث في Gemini…'));
             c = new AbortController();
             controller = c;
             timer = setTimeout(() => c.abort(), 50000);
-            _context15.p = 1;
-            _context15.n = 2;
+            _context15.p = 2;
+            attempt = 0;
+          case 3:
+            if (!(attempt < 2)) {
+              _context15.n = 9;
+              break;
+            }
+            _context15.n = 4;
             return fetch('/zain/advanced-search', {
               method: 'POST',
               headers: {
@@ -1353,38 +1368,72 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 category
               })
             });
-          case 2:
+          case 4:
             r = _context15.v;
-            _context15.n = 3;
+            _context15.n = 5;
             return r.json();
-          case 3:
+          case 5:
             v = _context15.v;
-            if (!(!currentInput(input, current) || input.value.trim() !== q)) {
-              _context15.n = 4;
+            if (!(r.ok || ![429, 503, 504].includes(r.status) || attempt === 1)) {
+              _context15.n = 6;
+              break;
+            }
+            return _context15.a(3, 9);
+          case 6:
+            stage.replaceChildren(el('p', 'خدمة البحث مشغولة مؤقتًا؛ جارٍ إعادة المحاولة تلقائيًا…'));
+            _context15.n = 7;
+            return new Promise((resolve, reject) => {
+              var done = () => {
+                  c.signal.removeEventListener('abort', abort);
+                  resolve();
+                },
+                wait = setTimeout(done, 2000),
+                abort = () => {
+                  clearTimeout(wait);
+                  c.signal.removeEventListener('abort', abort);
+                  reject(new DOMException('Aborted', 'AbortError'));
+                };
+              c.signal.addEventListener('abort', abort, {
+                once: true
+              });
+            });
+          case 7:
+            if (!(!currentInput(input, current) || input.value.trim() !== q || c.signal.aborted)) {
+              _context15.n = 8;
               break;
             }
             return _context15.a(2);
-          case 4:
+          case 8:
+            attempt++;
+            _context15.n = 3;
+            break;
+          case 9:
+            if (!(!currentInput(input, current) || input.value.trim() !== q)) {
+              _context15.n = 10;
+              break;
+            }
+            return _context15.a(2);
+          case 10:
             if (r.ok) {
-              _context15.n = 5;
+              _context15.n = 11;
               break;
             }
             throw Error(v.error || (r.status === 405 ? 'تعذر الوصول إلى خدمة البحث؛ يلزم تحديث السيرفر.' : 'تعذر البحث'));
-          case 5:
+          case 11:
             candidates = Array.isArray(v.candidates) ? v.candidates.map(item => item && Object.assign({}, item, {
               zainAliases: candidateNames(item),
               searchQuery: preferredName(item, category)
             })).filter(item => item && typeof item.searchQuery === 'string' && item.searchQuery.trim() && item.searchQuery.length <= 200).slice(0, 6) : [];
             if (!(!v.answer && !v.message && !candidates.length)) {
-              _context15.n = 6;
+              _context15.n = 12;
               break;
             }
             throw Error('لم تصل نتيجة من خدمة البحث');
-          case 6:
+          case 12:
             stage.replaceChildren(el('h4', 'نتيجة Gemini — ' + kind + ' ' + category));
             if (v.message) stage.append(el('p', v.message));
             if (!candidates.length) {
-              _context15.n = 14;
+              _context15.n = 20;
               break;
             }
             heading = box && box.querySelector('h3');
@@ -1398,7 +1447,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             status.className = 'zain-local-search-status';
             list.className = 'zain-gemini-candidates';
             _iterator9 = _createForOfIteratorHelper(candidates);
-            _context15.p = 7;
+            _context15.p = 13;
             _loop5 = _regenerator().m(function _loop5() {
               var candidate, card, label, synopsis, description, aliases, choose, _iterator0, _step0, _loop6, _t1;
               return _regenerator().w(function (_context14) {
@@ -1476,65 +1525,66 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               }, _loop5, null, [[1, 5, 6, 7]]);
             });
             _iterator9.s();
-          case 8:
+          case 14:
             if ((_step9 = _iterator9.n()).done) {
-              _context15.n = 10;
+              _context15.n = 16;
               break;
             }
-            return _context15.d(_regeneratorValues(_loop5()), 9);
-          case 9:
-            _context15.n = 8;
+            return _context15.d(_regeneratorValues(_loop5()), 15);
+          case 15:
+            _context15.n = 14;
             break;
-          case 10:
-            _context15.n = 12;
+          case 16:
+            _context15.n = 18;
             break;
-          case 11:
-            _context15.p = 11;
+          case 17:
+            _context15.p = 17;
             _t10 = _context15.v;
             _iterator9.e(_t10);
-          case 12:
-            _context15.p = 12;
+          case 18:
+            _context15.p = 18;
             _iterator9.f();
-            return _context15.f(12);
-          case 13:
+            return _context15.f(18);
+          case 19:
             details.append(list);
             stage.replaceChildren(details, status);
             selectCandidate(input, candidates.length === 1 ? allNamesCandidate(candidates[0]) : {
               searchQuery: candidates.map(candidate => candidate.searchQuery).slice(0, 6).join(' | '),
               allNames: true
             }, status, current);
-            _context15.n = 15;
+            _context15.n = 21;
             break;
-          case 14:
+          case 20:
             answer = el('div', v.answer || 'لم يتم تحديد عمل مطابق؛ جرّب كتابة اسم أوضح.');
             answer.style.cssText = 'white-space:pre-wrap;line-height:1.9;font-size:17px';
             stage.append(answer);
-          case 15:
-            _context15.n = 18;
+          case 21:
+            _context15.n = 24;
             break;
-          case 16:
-            _context15.p = 16;
+          case 22:
+            _context15.p = 22;
             _t11 = _context15.v;
-            if (currentInput(input, current)) {
-              _context15.n = 17;
+            if (!(!currentInput(input, current) || controller !== c || input.value.trim() !== q)) {
+              _context15.n = 23;
               break;
             }
             return _context15.a(2);
-          case 17:
+          case 23:
+            if ((_box2 = box) !== null && _box2 !== void 0 && _box2.querySelector('h3')) box.querySelector('h3').textContent = 'تعذر إكمال البحث المتقدم';
             stage.replaceChildren(el('p', _t11.name === 'AbortError' ? 'انتهت مهلة البحث، يمكنك إعادة المحاولة.' : _t11.message));
             if (/Gemini/.test(_t11.message) && /غير مفعّل/.test(_t11.message)) stage.append(el('p', 'للمسؤول: لوحة التحكم ← التحكم بالعناصر ← إعداد البحث المتقدم — Gemini. مفتاح TMDB مختلف عن مفتاح Gemini.'));
             retry = el('button', 'إعادة المحاولة');
             retry.type = 'button';
             retry.onclick = () => run(stage, input, q, kind, category, current);
             stage.append(retry);
-          case 18:
-            _context15.p = 18;
+          case 24:
+            _context15.p = 24;
             clearTimeout(timer);
-            return _context15.f(18);
-          case 19:
+            return _context15.f(24);
+          case 25:
             return _context15.a(2);
         }
-      }, _callee12, null, [[7, 11, 12, 13], [1, 16, 18, 19]]);
+      }, _callee12, null, [[13, 17, 18, 19], [2, 22, 24, 25]]);
     }));
     return _run.apply(this, arguments);
   }
