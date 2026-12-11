@@ -63,6 +63,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   var style = el('style');
   style.textContent = 'body.zain-trailers-view .items-cont>*:not(#zain-trailer-library){display:none!important}#zain-trailer-library{direction:rtl;padding:16px;color:white}#zain-trailer-library button,#zain-trailer-library select,#zain-trailer-library input{padding:10px;margin:5px;background:#303c59;color:white;border:1px solid #607194;border-radius:6px}#zain-trailer-library .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,132px));gap:10px;align-items:start}#zain-trailer-library article{background:#151e30;padding:6px;border-radius:8px;min-height:0;height:auto;display:flex;flex-direction:column;gap:5px}#zain-trailer-library img{display:block;width:100%;height:140px;min-height:0;object-fit:cover;margin:0}#zain-trailer-library article.missing img{filter:grayscale(1);opacity:.35}#zain-trailer-library .log{max-height:400px;overflow:auto;background:#101929;padding:12px;margin:16px 0}#zain-trailer-library .log p{border-bottom:1px solid #38435a;padding:6px}';
   style.textContent += '#zain-trailer-library article p{margin:0;line-height:1.35;font-size:12px;min-height:0}#zain-trailer-library article small{font-size:11px;line-height:1.3}#zain-trailer-library article button{margin:0;padding:6px 4px;font-size:11px;line-height:1.35;min-height:30px}#zain-trailer-library button{cursor:pointer;transition:background .15s,transform .1s}#zain-trailer-library button:hover:not(:disabled){background:#4b5b83}#zain-trailer-library button:active:not(:disabled){transform:translateY(1px);background:#6262aa}#zain-trailer-library button:focus-visible{outline:2px solid #a4b8ff;outline-offset:2px}#zain-trailer-library button:disabled{cursor:wait;opacity:.65}#zain-trailer-library .action-note{font-size:11px;color:#a9e5bd;overflow-wrap:anywhere}#zain-trailer-library .action-note.error{color:#ffb0a8}';
+  style.textContent += '#zain-trailer-session-log{direction:rtl;clear:both;background:#182134;border:1px solid #44526a;border-radius:9px;padding:14px;margin:14px 0}#zain-trailer-session-log h2{font-size:19px;margin:0 0 12px}#zain-trailer-session-log>p{margin:0 0 12px;line-height:1.8}#zain-trailer-library #zain-trailer-session-log .log{max-height:320px;overflow:auto;line-height:1.8;overflow-wrap:anywhere;background:transparent;padding:0;margin:0}#zain-trailer-library #zain-trailer-session-log .log p{margin:7px 0;padding:5px 0;border-bottom:1px solid #303d54}';
+  style.textContent += '#zain-trailer-library button{font-size:12px!important;line-height:1.4!important;padding:5px 9px!important;margin:3px!important;min-height:28px!important;border-radius:5px!important}#zain-trailer-library article button{font-size:11px!important;padding:4px 6px!important;margin:0!important;min-height:26px!important}';
   document.head.append(style);
   var host,
     query,
@@ -466,7 +468,13 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     status.setAttribute('role', 'status');
     log = el('div');
     log.className = 'log';
-    host.append(status, el('h3', 'سجل تحميل الإعلانات لهذه الجلسة'), el('p', 'يعرض أحدث 100 مهمة وأول 100 عنصر منتظر؛ يبدأ التحميل بعد انتهاء مهام المزامنة والبيانات.'), log);
+    host.append(status);
+    var sessionLog = el('section');
+    sessionLog.id = 'zain-trailer-session-log';
+    sessionLog.append(el('h2', 'سجل تحميل الإعلانات لهذه الجلسة'), el('p', 'يعرض أحدث 100 مهمة وأول 100 عنصر منتظر؛ يبدأ التحميل بعد انتهاء مهام المزامنة والبيانات.'), log);
+    var historySlot = el('section');
+    historySlot.id = 'zain-trailer-history-slot';
+    host.prepend(sessionLog, historySlot);
     grid = el('div');
     grid.className = 'grid';
     host.append(grid);
@@ -854,6 +862,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                   case 0:
                     j = _step3.value;
                     row = el('p', (labels[j.status] || j.status) + ' — ' + j.name + ' — ' + j.message + (j.percent ? ' ' + j.percent + '%' : ''));
+                    if (j.status === 'failed') row.style.color = '#ffcca0';
                     if (['queued', 'running'].includes(j.status)) button(row, 'إلغاء التحميل', () => api('cancelTrailerItem', {
                       id: j.itemId
                     }));
@@ -942,6 +951,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                     return _context19.a(2, 1);
                   case 1:
                     row = el('p', 'فشل سابقًا — ' + (f.name || f.id) + ' — ' + f.message);
+                    row.style.color = '#ffcca0';
                     note = el('span');
                     note.setAttribute('role', 'status');
                     button(row, 'إعادة التحميل يدويًا', () => requestTrailer(f.id, f.name || f.id, note));

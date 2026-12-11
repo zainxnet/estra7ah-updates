@@ -1507,12 +1507,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   }
   function _refresh() {
     _refresh = _asyncToGenerator(_regenerator().m(function _callee10() {
-      var itemsPage, _host, target, visibleCategories, response, events, _iterator8, _step8, _step8$value, id, title, section, heading, rows, _iterator9, _step9, legacy, grouped, _iterator0, _step0, event, _iterator1, _step1, _step1$value, _id, _rows, view, ordered, key, scroll, empty, _iterator10, _step10, _event, row, date, _t13, _t14;
+      var itemsPage, view, trailersPage, pageKey, _host, target, visibleCategories, response, events, _iterator8, _step8, _step8$value, id, title, section, heading, rows, _iterator9, _step9, legacy, grouped, _iterator0, _step0, event, _iterator1, _step1, _step1$value, _id, _rows, _view, ordered, key, scroll, empty, _iterator10, _step10, _event, row, date, _t13, _t14;
       return _regenerator().w(function (_context11) {
         while (1) switch (_context11.p = _context11.n) {
           case 0:
-            itemsPage = location.pathname === '/admin/items';
-            if (!(!itemsPage && location.pathname !== '/admin/events')) {
+            itemsPage = location.pathname === '/admin/items', view = new URLSearchParams(location.search).get('view'), trailersPage = itemsPage && view === 'trailers', pageKey = location.pathname + location.search;
+            if (!(itemsPage && view && view !== 'trailers' || !itemsPage && location.pathname !== '/admin/events')) {
               _context11.n = 1;
               break;
             }
@@ -1520,18 +1520,18 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             host = null;
             return _context11.a(2);
           case 1:
-            target = document.querySelector(itemsPage ? '.items-cont' : '.localevents-cont');
+            target = document.querySelector(trailersPage ? '#zain-trailer-history-slot' : itemsPage ? '.items-cont' : '.localevents-cont');
             if (!(!target || busy)) {
               _context11.n = 2;
               break;
             }
             return _context11.a(2);
           case 2:
-            if (host && host.parentElement !== target) {
+            if (host && (host.parentElement !== target || host.dataset.pageKey !== pageKey)) {
               host.remove();
               host = null;
             }
-            visibleCategories = itemsPage ? categories.filter(([id]) => id === 'metadata' || id === 'trailer') : categories;
+            visibleCategories = itemsPage ? categories.filter(([id]) => id === (trailersPage ? 'trailer' : 'metadata')) : categories;
             busy = true;
             _context11.p = 3;
             _context11.n = 4;
@@ -1557,7 +1557,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             }
             throw Error('تعذر قراءة السجلات');
           case 7:
-            if (target.isConnected) {
+            if (!(!target.isConnected || location.pathname + location.search !== pageKey)) {
               _context11.n = 8;
               break;
             }
@@ -1565,7 +1565,8 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           case 8:
             if (!host || !host.isConnected) {
               host = document.createElement('div');
-              host.id = itemsPage ? 'zain-item-event-logs' : 'zain-separated-events';
+              host.dataset.pageKey = pageKey;
+              host.id = trailersPage ? 'zain-trailer-event-logs' : itemsPage ? 'zain-item-event-logs' : 'zain-separated-events';
               host.dir = 'rtl';
               host.style.cssText = 'clear:both;padding:12px 0';
               _iterator8 = _createForOfIteratorHelper(visibleCategories);
@@ -1621,27 +1622,27 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               break;
             }
             _step1$value = _slicedToArray(_step1.value, 2), _id = _step1$value[0], _rows = _step1$value[1];
-            view = host.querySelector('[data-zain-log-rows="' + _id + '"]');
-            if (view) {
+            _view = host.querySelector('[data-zain-log-rows="' + _id + '"]');
+            if (_view) {
               _context11.n = 11;
               break;
             }
             return _context11.a(3, 13);
           case 11:
             ordered = _rows.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt)), key = JSON.stringify(ordered);
-            if (!(view._key === key)) {
+            if (!(_view._key === key)) {
               _context11.n = 12;
               break;
             }
             return _context11.a(3, 13);
           case 12:
-            view._key = key;
-            scroll = view.scrollTop;
-            view.replaceChildren();
+            _view._key = key;
+            scroll = _view.scrollTop;
+            _view.replaceChildren();
             if (!ordered.length) {
               empty = document.createElement('p');
               empty.textContent = 'لا توجد أحداث مسجلة لهذا العمل';
-              view.append(empty);
+              _view.append(empty);
             }
             _iterator10 = _createForOfIteratorHelper(ordered);
             try {
@@ -1651,14 +1652,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
                 row.style.cssText = 'margin:7px 0;padding:5px 0;border-bottom:1px solid #303d54';
                 if (['error', 'danger', 'warning'].includes(_event.type)) row.style.color = '#ffcca0';
                 row.textContent = (Number.isFinite(date.getTime()) ? date.toLocaleString('ar') + ' — ' : '') + String(_event.msg || '');
-                view.append(row);
+                _view.append(row);
               }
             } catch (err) {
               _iterator10.e(err);
             } finally {
               _iterator10.f();
             }
-            view.scrollTop = scroll;
+            _view.scrollTop = scroll;
           case 13:
             _context11.n = 10;
             break;
@@ -1690,6 +1691,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }));
     return _refresh.apply(this, arguments);
   }
+  window.addEventListener('popstate', refresh);
   window.addEventListener('focus', refresh);
   setInterval(refresh, 5000);
   refresh();
