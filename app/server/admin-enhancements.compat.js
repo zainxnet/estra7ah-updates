@@ -2096,26 +2096,32 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
       return _regenerator().w(function (_context31) {
         while (1) switch (_context31.p = _context31.n) {
           case 0:
-            _context31.n = 1;
-            return api('trailerStatus');
+            if (!document.hidden) {
+              _context31.n = 1;
+              break;
+            }
+            return _context31.a(2);
           case 1:
+            _context31.n = 2;
+            return api('trailerStatus');
+          case 2:
             result = _context31.v;
             jobs = result.jobs || [];
             host = document.querySelector('.items-cont .items');
             if (host) {
-              _context31.n = 2;
+              _context31.n = 3;
               break;
             }
             return _context31.a(2, false);
-          case 2:
+          case 3:
             if (jobs.length) {
-              _context31.n = 3;
+              _context31.n = 4;
               break;
             }
             (_trailerPanel = trailerPanel) === null || _trailerPanel === void 0 || _trailerPanel.remove();
             trailerPanel = null;
             return _context31.a(2, false);
-          case 3:
+          case 4:
             if (!((_trailerPanel2 = trailerPanel) !== null && _trailerPanel2 !== void 0 && _trailerPanel2.isConnected)) {
               trailerPanel = el('section');
               trailerPanel.id = 'zain-trailer-progress';
@@ -2124,7 +2130,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             }
             trailerPanel.replaceChildren(el('strong', 'تحميل الإعلانات'));
             _iterator20 = _createForOfIteratorHelper(jobs.slice(-5));
-            _context31.p = 4;
+            _context31.p = 5;
             _loop1 = _regenerator().m(function _loop1() {
               var job, busy, cancel;
               return _regenerator().w(function (_context30) {
@@ -2169,30 +2175,30 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               }, _loop1);
             });
             _iterator20.s();
-          case 5:
+          case 6:
             if ((_step20 = _iterator20.n()).done) {
-              _context31.n = 7;
+              _context31.n = 8;
               break;
             }
-            return _context31.d(_regeneratorValues(_loop1()), 6);
-          case 6:
-            _context31.n = 5;
-            break;
+            return _context31.d(_regeneratorValues(_loop1()), 7);
           case 7:
-            _context31.n = 9;
+            _context31.n = 6;
             break;
           case 8:
-            _context31.p = 8;
-            _t30 = _context31.v;
-            _iterator20.e(_t30);
+            _context31.n = 10;
+            break;
           case 9:
             _context31.p = 9;
-            _iterator20.f();
-            return _context31.f(9);
+            _t30 = _context31.v;
+            _iterator20.e(_t30);
           case 10:
+            _context31.p = 10;
+            _iterator20.f();
+            return _context31.f(10);
+          case 11:
             return _context31.a(2, jobs.some(j => ['queued', 'running'].includes(j.status)));
         }
-      }, _callee27, null, [[4, 8, 9, 10]]);
+      }, _callee27, null, [[5, 9, 10, 11]]);
     }));
     return _pollTrailers.apply(this, arguments);
   }
@@ -3090,8 +3096,14 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
       return _regenerator().w(function (_context36) {
         while (1) switch (_context36.p = _context36.n) {
           case 0:
-            if (!(location.pathname !== '/admin/items' || new URLSearchParams(location.search).get('view') === 'trailers')) {
+            if (!document.hidden) {
               _context36.n = 1;
+              break;
+            }
+            return _context36.a(2);
+          case 1:
+            if (!(location.pathname !== '/admin/items' || new URLSearchParams(location.search).get('view') === 'trailers')) {
+              _context36.n = 2;
               break;
             }
             if (wasItems) {
@@ -3104,17 +3116,17 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               wasItems = false;
             }
             return _context36.a(2);
-          case 1:
+          case 2:
             wasItems = true;
             if (!(polling || Date.now() < nextPoll)) {
-              _context36.n = 2;
+              _context36.n = 3;
               break;
             }
             return _context36.a(2);
-          case 2:
+          case 3:
             polling = true;
             active = false;
-            _context36.p = 3;
+            _context36.p = 4;
             ensurePinnedButton();
             enhanceItemTools();
             enhanceSectionFilter();
@@ -3122,40 +3134,40 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             if (option) option.textContent = 'العناصر غير المزامنة — الأحدث أولاً';
             rows = cards();
             ids = rows.map(row => row.id);
-            _context36.n = 4;
+            _context36.n = 5;
             return api('metadataStatus');
-          case 4:
+          case 5:
             _status = _context36.v;
             jobs = Array.isArray(_status.jobs) ? _status.jobs : [];
             automaticEnabled = _status.automaticEnabled !== false;
             active = jobs.some(job => job.status === 'queued' || job.status === 'running');
             render(jobs);
             if (!ids.length) {
-              _context36.n = 16;
+              _context36.n = 17;
               break;
             }
-            _context36.n = 5;
+            _context36.n = 6;
             return api('getItemSyncState/' + encodeURIComponent(ids.slice(0, 200).join(',')));
-          case 5:
+          case 6:
             states = _context36.v;
             byId = new Map((states.items || []).map(item => [item.id, item]));
             changed = new Set();
             _iterator28 = _createForOfIteratorHelper(rows);
-            _context36.p = 6;
+            _context36.p = 7;
             _iterator28.s();
-          case 7:
+          case 8:
             if ((_step28 = _iterator28.n()).done) {
-              _context36.n = 10;
+              _context36.n = 11;
               break;
             }
             _row4 = _step28.value;
             _item = byId.get(_row4.id);
             if (!(!_item || !_row4.card.isConnected || cardId(_row4.card) !== _row4.id)) {
-              _context36.n = 8;
+              _context36.n = 9;
               break;
             }
-            return _context36.a(3, 9);
-          case 8:
+            return _context36.a(3, 10);
+          case 9:
             picture = _row4.card.querySelector('.img'), reload = (_row4$card$querySelec = _row4.card.querySelector('.lni-reload')) === null || _row4$card$querySelec === void 0 ? void 0 : _row4$card$querySelec.closest('.ic');
             if (picture) {
               if (!picture.getAttribute('data-zain-src') && !/\/ItemImage\//i.test(picture.getAttribute('src') || '')) {
@@ -3172,21 +3184,21 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               reload.classList.toggle('ok', !_item.hasContent);
               reload.title = 'تحديث البيانات وترجمتها وإعادة إنشاء الأيقونة بالعربية';
             }
-          case 9:
-            _context36.n = 7;
-            break;
           case 10:
-            _context36.n = 12;
+            _context36.n = 8;
             break;
           case 11:
-            _context36.p = 11;
-            _t33 = _context36.v;
-            _iterator28.e(_t33);
+            _context36.n = 13;
+            break;
           case 12:
             _context36.p = 12;
-            _iterator28.f();
-            return _context36.f(12);
+            _t33 = _context36.v;
+            _iterator28.e(_t33);
           case 13:
+            _context36.p = 13;
+            _iterator28.f();
+            return _context36.f(13);
+          case 14:
             _iterator29 = _createForOfIteratorHelper(jobs);
             try {
               for (_iterator29.s(); !(_step29 = _iterator29.n()).done;) {
@@ -3238,12 +3250,12 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               _iterator30.f();
             }
             if (!changed.size) {
-              _context36.n = 15;
+              _context36.n = 16;
               break;
             }
-            _context36.n = 14;
+            _context36.n = 15;
             return api('getItemSyncState/' + encodeURIComponent(Array.from(changed).join(',')) + '/content');
-          case 14:
+          case 15:
             updated = _context36.v;
             _iterator31 = _createForOfIteratorHelper(updated.items || []);
             try {
@@ -3274,7 +3286,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             } finally {
               _iterator32.f();
             }
-          case 15:
+          case 16:
             _iterator33 = _createForOfIteratorHelper(fresh.keys());
             try {
               for (_iterator33.s(); !(_step33 = _iterator33.n()).done;) {
@@ -3286,23 +3298,23 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
             } finally {
               _iterator33.f();
             }
-          case 16:
-            _context36.n = 18;
-            break;
           case 17:
-            _context36.p = 17;
+            _context36.n = 19;
+            break;
+          case 18:
+            _context36.p = 18;
             _t34 = _context36.v;
             notice = _t34.message;
             render([]);
-          case 18:
-            _context36.p = 18;
+          case 19:
+            _context36.p = 19;
             polling = false;
             nextPoll = Date.now() + (document.hidden ? 10000 : active ? 1000 : 5000);
-            return _context36.f(18);
-          case 19:
+            return _context36.f(19);
+          case 20:
             return _context36.a(2);
         }
-      }, _callee32, null, [[6, 11, 12, 13], [3, 17, 18, 19]]);
+      }, _callee32, null, [[7, 12, 13, 14], [4, 18, 19, 20]]);
     }));
     return _poll.apply(this, arguments);
   }
@@ -3730,7 +3742,7 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
                 var _key3 = _arr8[_i8];
                 fields[_key3].parentElement.style.display = direct || modeSelect.value === 'hybrid' && _key3 === 'intervalSeconds' ? 'none' : 'block';
               }
-              note.textContent = direct ? 'تراقب الاستراحة المسارات المحددة مباشرة باستخدام FileSystemWatcher. أول تهيئة تسجل الموجود دون اعتباره جديدًا. تحفظ المتابعة وتراجع المجلدات بعد الانقطاع ومراجعة احتياطية يومية. لا يلزم Everything. يعمل خيار واحد فقط بعد الحفظ.' : modeSelect.value === 'hybrid' ? 'يبدأ مراقب التغييرات أولًا، ثم يأخذ المرجع من Everything دون رفع القديم. تحفظ الإضافات أثناء التهيئة وتراجع مجلداتها بعد اكتمال المرجع. مراجعة احتياطية يومية للفهرس على صفحات محدودة؛ لا مسح دوري شامل للأقراص. يجب أن تكون المسارات مفهرسة في Everything.' : everythingNote;
+              note.textContent = direct ? 'تراقب الاستراحة المسارات المحددة مباشرة باستخدام FileSystemWatcher. أول تهيئة تسجل الموجود دون اعتباره جديدًا. تحفظ المتابعة. بعد «إيقاف المراجعات الحالية واعتماد السابق» تراجع إشعارات التغييرات فقط دون مراجعة يومية شاملة؛ التغييرات أثناء انقطاع المراقب قد تحتاج فحصًا يدويًا. لا يلزم Everything. يعمل خيار واحد فقط بعد الحفظ.' : modeSelect.value === 'hybrid' ? 'يبدأ مراقب التغييرات أولًا، ثم يأخذ المرجع من Everything دون رفع القديم. تحفظ الإضافات أثناء التهيئة وتراجع مجلداتها بعد اكتمال المرجع. مراجعة احتياطية يومية للفهرس على صفحات محدودة؛ لا مسح دوري شامل للأقراص. يجب أن تكون المسارات مفهرسة في Everything.' : everythingNote;
             };
             field = function _field(key, label, type, value) {
               var line = document.createElement('label'),
@@ -4236,36 +4248,42 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
       return _regenerator().w(function (_context44) {
         while (1) switch (_context44.p = _context44.n) {
           case 0:
-            if (!(!((_host3 = host) !== null && _host3 !== void 0 && _host3.isConnected) || statusBusy || Date.now() - lastStatus < 2000)) {
+            if (!document.hidden) {
               _context44.n = 1;
               break;
             }
             return _context44.a(2);
           case 1:
-            statusBusy = true;
-            lastStatus = Date.now();
-            current = host;
-            _context44.p = 2;
-            _context44.n = 3;
-            return api('everythingStatus');
-          case 3:
-            _data = _context44.v;
-            if (!(current !== host || !current.isConnected)) {
-              _context44.n = 4;
+            if (!(!((_host3 = host) !== null && _host3 !== void 0 && _host3.isConnected) || statusBusy || Date.now() - lastStatus < 2000)) {
+              _context44.n = 2;
               break;
             }
             return _context44.a(2);
+          case 2:
+            statusBusy = true;
+            lastStatus = Date.now();
+            current = host;
+            _context44.p = 3;
+            _context44.n = 4;
+            return api('everythingStatus');
           case 4:
+            _data = _context44.v;
+            if (!(current !== host || !current.isConnected)) {
+              _context44.n = 5;
+              break;
+            }
+            return _context44.a(2);
+          case 5:
             renderActivity(current, _data);
             renderDashboard(current, _data);
             renderMissing(current, _data);
             renderEvents(current, _data);
             s = _data.status || {};
             current.querySelector('#zain-everything-live').textContent = 'الحالة: ' + (_data.enabled ? s.error || s.phase : 'المتابعة متوقفة') + (s.path ? ' — ' + s.path : '') + (s.total != null ? ' — نتائج الفهرس المقروءة: ' + (s.offset || 0) + ' من ' + s.total : '') + ' — إضافات مكتملة: ' + (s.added || 0) + ' — بانتظار الإضافة: ' + (s.pending || 0);
-            _context44.n = 6;
+            _context44.n = 7;
             break;
-          case 5:
-            _context44.p = 5;
+          case 6:
+            _context44.p = 6;
             _t40 = _context44.v;
             if (current === host && current.isConnected) {
               current.querySelector('#zain-everything-live').textContent = 'تعذر تحديث حالة المتابعة؛ ستعاد المحاولة';
@@ -4279,17 +4297,24 @@ header .zain-main-link .item{margin-left:16px!important;padding-left:16px!import
               now = current.querySelector('#zain-everything-now');
               if (now) now.textContent = 'تعذر تحديث الحالة من الخادم؛ ستعاد المحاولة';
             }
-          case 6:
-            _context44.p = 6;
-            statusBusy = false;
-            return _context44.f(6);
           case 7:
+            _context44.p = 7;
+            statusBusy = false;
+            return _context44.f(7);
+          case 8:
             return _context44.a(2);
         }
-      }, _callee39, null, [[2, 5, 6, 7]]);
+      }, _callee39, null, [[3, 6, 7, 8]]);
     }));
     return _refreshStatus.apply(this, arguments);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      lastStatus = 0;
+      mount();
+      refreshStatus();
+    }
+  });
   addEventListener('popstate', () => {
     mount();
     refreshStatus();

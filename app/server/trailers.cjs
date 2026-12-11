@@ -19,7 +19,7 @@ function resolveTools(base,{toolsDir='C:/Tools',isFile=file=>{try{return fs.stat
  const choose=(...files)=>files.find(isFile)||'';
  return {exe:choose(path.join(base,'runtime','yt-dlp','yt-dlp.exe'),path.join(toolsDir,'yt-dlp.exe')),ffmpeg:choose(path.join(base,'runtime','ffmpeg','ffmpeg.exe'),path.join(toolsDir,'ffmpeg.exe')),node:choose(path.join(base,'runtime','node.exe'))};
 }
-module.exports=function({base,getItem,getKey,onEvent=()=>{},request,runTool=execute}){
+module.exports=function({base,getItem,getKey,onEvent=()=>{},request,backgroundDelay=()=>0,runTool=execute}){
  const jobs=[],queue=[],controllers=new Map(),root=path.resolve(base,'data','trailer-staging');
  let running=false,closed=false;
  const ready=()=>Object.values(resolveTools(base)).every(Boolean);
@@ -81,7 +81,7 @@ module.exports=function({base,getItem,getKey,onEvent=()=>{},request,runTool=exec
    releaseToolLock?.();controllers.delete(job.id);job.finishedAt=new Date().toISOString();onEvent(job.name+': '+job.message,job.status==='completed'?'success':'warning');
   }
  }
- async function pump(){if(running)return;running=true;try{while(queue.length&&!closed){const job=queue.shift();if(!job.cancelled)await run(job);}}finally{running=false;}}
+ async function pump(){if(running)return;running=true;try{while(queue.length&&!closed){const job=queue.shift();if(backgroundDelay()>0)await new Promise(resolve=>setTimeout(resolve,backgroundDelay()*2));if(!closed&&!job.cancelled)await run(job);}}finally{running=false;}}
  function cancel(j){if(j&&active(j)){j.cancelled=true;controllers.get(j.id)?.abort();if(j.status==='queued'){j.status='cancelled';j.message='أُوقف تنزيل الإعلان';}}}
  return {adminReads:new Set(['trailerStatus']),adminActions:new Set(['downloadTrailer','cancelTrailer']),
   async admin(action,args,body,method){

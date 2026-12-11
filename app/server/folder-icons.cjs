@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const label=require('./folder-icon-label.cjs');
 const pathKey=v=>path.normalize(v||'').replace(/[\\/]+$/,'').toLowerCase(),hash=v=>crypto.createHash('sha256').update(pathKey(v)).digest('hex');
 const supported=x=>{const type=require('./public-catalog.cjs').publicType(x?.type);return !!x&&!!x.path&&path.isAbsolute(x.path)&&x.recordKind!=='file'&&(['movie','series','season'].includes(type)||/^series\./.test(type||''))&&!/\.(?:mkv|mp4|avi|mp3|wav|ogg|m4a)$/i.test(x.path);};
-module.exports=function({dir,getItem,getKey,getPoster=()=>null,getLookupName,translateTitle,onEvent=()=>{},readEvents=()=>[],onCreated=()=>{},onInspected=()=>{},savePoster=require('./poster-folder.cjs'),files,source,render,delayMs=250,maxQueue=2048}){
+module.exports=function({dir,getItem,getKey,getPoster=()=>null,getLookupName,translateTitle,onEvent=()=>{},readEvents=()=>[],onCreated=()=>{},onInspected=()=>{},savePoster=require('./poster-folder.cjs'),files,source,render,delayMs=250,backgroundDelay=()=>0,maxQueue=2048}){
  const io=files||require('./folder-icon-files.cjs'),resolver=source||require('./folder-icon-source.cjs')({dir,getKey,getLookupName}),folder=path.join(dir,'folder-icons');fs.mkdirSync(folder,{recursive:true});
  const replacements=new Set();
  const queue=[],deferred=new Map(),occupied=new Set(),checked=new Map();let running=false,closed=false,activeChild=null,timer=null;
@@ -57,7 +57,7 @@ module.exports=function({dir,getItem,getKey,getPoster=()=>null,getLookupName,tra
  async function pump(){if(running||closed)return;running=true;stats.status='running';
   try{while((queue.length||deferred.size)&&!closed){while(queue.length<maxQueue&&deferred.size){const entry=deferred.entries().next().value;deferred.delete(entry[0]);queue.push(entry[1]);}const job=queue.shift(),item=getItem(job.id);stats.currentItem=item?.name||job.id;
    try{const replace=replacements.delete(job.key);await prepare(job.id,replace);checked.set(job.key,Date.now()+30*60000);}catch(e){stats.failed++;checked.set(job.key,Date.now()+5*60000);const reasons={NO_CONFIRMED_POSTER:'لا توجد صورة محلية أو مطابقة مؤكدة في TMDB',POSTER_UNAVAILABLE:'تعذر جلب البوستر',FOLDER_UNAVAILABLE:'تعذر الوصول إلى المجلد',EACCES:'لا توجد صلاحية كتابة',EPERM:'لا توجد صلاحية كتابة',TIMEOUT:'انتهت مهلة المسار الشبكي'};event('تعذر إنشاء أيقونة '+stats.currentItem+': '+(reasons[e.message]||(e.message.startsWith('تعذرت ترجمة اسم الأيقونة')?e.message:'تعذر تجهيز الصورة أو حفظ الأيقونة ('+e.message+')')),'warning');}
-   finally{occupied.delete(job.key);stats.processed++;if(replacements.has(job.key)&&!closed){queue.push(job);occupied.add(job.key);stats.total++;}}if(delayMs&&!closed)await new Promise(r=>setTimeout(r,delayMs));
+   finally{occupied.delete(job.key);stats.processed++;if(replacements.has(job.key)&&!closed){queue.push(job);occupied.add(job.key);stats.total++;}}if(delayMs&&!closed)await new Promise(r=>setTimeout(r,Math.max(delayMs,backgroundDelay())));
   }}finally{running=false;stats.currentItem='';stats.phase='';stats.status=closed?'stopped':stats.failed?'partial':'completed';if(!closed)event('انتهى تجهيز الأيقونات: '+stats.created+' جديدة، '+stats.skipped+' موجودة أو مستبعدة، '+stats.failed+' تعذر',stats.failed?'warning':'success');}
  }
  function enqueue(ids,{retry=false,replace=false}={}){

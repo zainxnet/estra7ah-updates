@@ -628,66 +628,72 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         return _regenerator().w(function (_context13) {
           while (1) switch (_context13.p = _context13.n) {
             case 0:
-              if (!(polling || !updatesPage() || !((_host2 = host) !== null && _host2 !== void 0 && _host2.isConnected))) {
+              if (!document.hidden) {
                 _context13.n = 1;
                 break;
               }
               return _context13.a(2);
             case 1:
+              if (!(polling || !updatesPage() || !((_host2 = host) !== null && _host2 !== void 0 && _host2.isConnected))) {
+                _context13.n = 2;
+                break;
+              }
+              return _context13.a(2);
+            case 2:
               polling = true;
-              _context13.p = 2;
-              _context13.n = 3;
+              _context13.p = 3;
+              _context13.n = 4;
               return api('systemUpdateState');
-            case 3:
+            case 4:
               r = _context13.v;
               renderSystem(r);
               if (!(localStorage.getItem('zain-system-install') && !r.busy)) {
-                _context13.n = 7;
+                _context13.n = 8;
                 break;
               }
               if (!(r.error || r.pending)) {
-                _context13.n = 4;
+                _context13.n = 5;
                 break;
               }
               localStorage.removeItem('zain-system-install');
-              _context13.n = 7;
+              _context13.n = 8;
               break;
-            case 4:
+            case 5:
               if (!(((_r$progress = r.progress) === null || _r$progress === void 0 ? void 0 : _r$progress.percent) === 100 && !r.changes)) {
-                _context13.n = 7;
+                _context13.n = 8;
                 break;
               }
-              _context13.n = 5;
+              _context13.n = 6;
               return fetch('/zain/health', {
                 cache: 'no-store'
               }).then(r => r.json());
-            case 5:
+            case 6:
               health = _context13.v;
               if (!health.ready) {
-                _context13.n = 7;
+                _context13.n = 8;
                 break;
               }
               localStorage.removeItem('zain-system-install');
               systemStatus.textContent = 'اكتمل التحديث والتحقق من تشغيل الاستراحة؛ جارٍ فتحها…';
-              _context13.n = 6;
+              _context13.n = 7;
               return api('finishSystemUpdate', {});
-            case 6:
-              location.assign('/');
             case 7:
-              _context13.n = 9;
-              break;
+              location.assign('/');
             case 8:
-              _context13.p = 8;
-              _t9 = _context13.v;
-              systemStatus.textContent = localStorage.getItem('zain-system-install') ? 'جارٍ تحديث الاستراحة أو إعادة تشغيلها؛ ستتم إعادة الاتصال تلقائيًا.' : _t9.message;
+              _context13.n = 10;
+              break;
             case 9:
               _context13.p = 9;
-              polling = false;
-              return _context13.f(9);
+              _t9 = _context13.v;
+              systemStatus.textContent = localStorage.getItem('zain-system-install') ? 'جارٍ تحديث الاستراحة أو إعادة تشغيلها؛ ستتم إعادة الاتصال تلقائيًا.' : _t9.message;
             case 10:
+              _context13.p = 10;
+              polling = false;
+              return _context13.f(10);
+            case 11:
               return _context13.a(2);
           }
-        }, _callee13, null, [[2, 8, 9, 10]]);
+        }, _callee13, null, [[3, 9, 10, 11]]);
       }));
       return _pollSystem.apply(this, arguments);
     }
@@ -1035,6 +1041,9 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }));
     return _tick.apply(this, arguments);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) tick();
+  });
   addEventListener('popstate', tick);
   setInterval(tick, 2000);
   tick();

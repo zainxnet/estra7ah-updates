@@ -197,32 +197,38 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return _regenerator().w(function (_context3) {
         while (1) switch (_context3.p = _context3.n) {
           case 0:
-            if (!(creating || checkingBackup || !/^\/admin(?:\/|$)/.test(location.pathname))) {
+            if (!document.hidden) {
               _context3.n = 1;
               break;
             }
             return _context3.a(2);
           case 1:
-            checkingBackup = true;
-            _context3.p = 2;
-            _context3.n = 3;
-            return api('backupStatus');
-          case 3:
-            r = _context3.v;
-            j = r.job;
-            if (j) {
-              _context3.n = 4;
+            if (!(creating || checkingBackup || !/^\/admin(?:\/|$)/.test(location.pathname))) {
+              _context3.n = 2;
               break;
             }
             return _context3.a(2);
+          case 2:
+            checkingBackup = true;
+            _context3.p = 3;
+            _context3.n = 4;
+            return api('backupStatus');
           case 4:
-            key = JSON.stringify(j);
-            if (!(key === lastJobView && box && box.isConnected)) {
+            r = _context3.v;
+            j = r.job;
+            if (j) {
               _context3.n = 5;
               break;
             }
             return _context3.a(2);
           case 5:
+            key = JSON.stringify(j);
+            if (!(key === lastJobView && box && box.isConnected)) {
+              _context3.n = 6;
+              break;
+            }
+            return _context3.a(2);
+          case 6:
             lastJobView = key;
             if (j.status === 'running') {
               status('النسخ الاحتياطي جارٍ — ' + (j.phase || 'تجهيز الملفات') + (j.total > 0 ? ' — تقدم المرحلة ' + Math.floor(j.current * 100 / j.total) + '%' : ''));
@@ -235,19 +241,19 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               a.style.color = '#b7ddff';
               panel.appendChild(a);
             }
-            _context3.n = 7;
+            _context3.n = 8;
             break;
-          case 6:
-            _context3.p = 6;
-            _t3 = _context3.v;
           case 7:
             _context3.p = 7;
-            checkingBackup = false;
-            return _context3.f(7);
+            _t3 = _context3.v;
           case 8:
+            _context3.p = 8;
+            checkingBackup = false;
+            return _context3.f(8);
+          case 9:
             return _context3.a(2);
         }
-      }, _callee3, null, [[2, 6, 7, 8]]);
+      }, _callee3, null, [[3, 7, 8, 9]]);
     }));
     return _followBackup.apply(this, arguments);
   }
@@ -1511,58 +1517,64 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       return _regenerator().w(function (_context11) {
         while (1) switch (_context11.p = _context11.n) {
           case 0:
+            if (!document.hidden) {
+              _context11.n = 1;
+              break;
+            }
+            return _context11.a(2);
+          case 1:
             itemsPage = location.pathname === '/admin/items', view = new URLSearchParams(location.search).get('view'), trailersPage = itemsPage && view === 'trailers', pageKey = location.pathname + location.search;
             if (!(itemsPage && view && view !== 'trailers' || !itemsPage && location.pathname !== '/admin/events')) {
-              _context11.n = 1;
+              _context11.n = 2;
               break;
             }
             (_host = host) === null || _host === void 0 || _host.remove();
             host = null;
             return _context11.a(2);
-          case 1:
+          case 2:
             target = document.querySelector(trailersPage ? '#zain-trailer-history-slot' : itemsPage ? '.items-cont' : '.localevents-cont');
             if (!(!target || busy)) {
-              _context11.n = 2;
+              _context11.n = 3;
               break;
             }
             return _context11.a(2);
-          case 2:
+          case 3:
             if (host && (host.parentElement !== target || host.dataset.pageKey !== pageKey)) {
               host.remove();
               host = null;
             }
             visibleCategories = itemsPage ? categories.filter(([id]) => id === (trailersPage ? 'trailer' : 'metadata')) : categories;
             busy = true;
-            _context11.p = 3;
-            _context11.n = 4;
+            _context11.p = 4;
+            _context11.n = 5;
             return fetch('/admin/api/getAllEvents', {
               credentials: 'same-origin',
               cache: 'no-store'
             });
-          case 4:
+          case 5:
             response = _context11.v;
             if (response.ok) {
-              _context11.n = 5;
+              _context11.n = 6;
               break;
             }
             throw Error('تعذر قراءة السجلات');
-          case 5:
-            _context11.n = 6;
-            return response.json();
           case 6:
+            _context11.n = 7;
+            return response.json();
+          case 7:
             events = _context11.v;
             if (Array.isArray(events)) {
-              _context11.n = 7;
-              break;
-            }
-            throw Error('تعذر قراءة السجلات');
-          case 7:
-            if (!(!target.isConnected || location.pathname + location.search !== pageKey)) {
               _context11.n = 8;
               break;
             }
-            return _context11.a(2);
+            throw Error('تعذر قراءة السجلات');
           case 8:
+            if (!(!target.isConnected || location.pathname + location.search !== pageKey)) {
+              _context11.n = 9;
+              break;
+            }
+            return _context11.a(2);
+          case 9:
             if (!host || !host.isConnected) {
               host = document.createElement('div');
               host.dataset.pageKey = pageKey;
@@ -1614,28 +1626,28 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _iterator0.f();
             }
             _iterator1 = _createForOfIteratorHelper(grouped);
-            _context11.p = 9;
+            _context11.p = 10;
             _iterator1.s();
-          case 10:
+          case 11:
             if ((_step1 = _iterator1.n()).done) {
-              _context11.n = 14;
+              _context11.n = 15;
               break;
             }
             _step1$value = _slicedToArray(_step1.value, 2), _id = _step1$value[0], _rows = _step1$value[1];
             _view = host.querySelector('[data-zain-log-rows="' + _id + '"]');
             if (_view) {
-              _context11.n = 11;
-              break;
-            }
-            return _context11.a(3, 13);
-          case 11:
-            ordered = _rows.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt)), key = JSON.stringify(ordered);
-            if (!(_view._key === key)) {
               _context11.n = 12;
               break;
             }
-            return _context11.a(3, 13);
+            return _context11.a(3, 14);
           case 12:
+            ordered = _rows.slice().sort((a, b) => Number(b.createdAt) - Number(a.createdAt)), key = JSON.stringify(ordered);
+            if (!(_view._key === key)) {
+              _context11.n = 13;
+              break;
+            }
+            return _context11.a(3, 14);
+          case 13:
             _view._key = key;
             scroll = _view.scrollTop;
             _view.replaceChildren();
@@ -1660,37 +1672,40 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
               _iterator10.f();
             }
             _view.scrollTop = scroll;
-          case 13:
-            _context11.n = 10;
-            break;
           case 14:
-            _context11.n = 16;
+            _context11.n = 11;
             break;
           case 15:
-            _context11.p = 15;
-            _t13 = _context11.v;
-            _iterator1.e(_t13);
+            _context11.n = 17;
+            break;
           case 16:
             _context11.p = 16;
-            _iterator1.f();
-            return _context11.f(16);
+            _t13 = _context11.v;
+            _iterator1.e(_t13);
           case 17:
-            _context11.n = 19;
-            break;
+            _context11.p = 17;
+            _iterator1.f();
+            return _context11.f(17);
           case 18:
-            _context11.p = 18;
-            _t14 = _context11.v;
+            _context11.n = 20;
+            break;
           case 19:
             _context11.p = 19;
-            busy = false;
-            return _context11.f(19);
+            _t14 = _context11.v;
           case 20:
+            _context11.p = 20;
+            busy = false;
+            return _context11.f(20);
+          case 21:
             return _context11.a(2);
         }
-      }, _callee10, null, [[9, 15, 16, 17], [3, 18, 19, 20]]);
+      }, _callee10, null, [[10, 16, 17, 18], [4, 19, 20, 21]]);
     }));
     return _refresh.apply(this, arguments);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refresh();
+  });
   window.addEventListener('popstate', refresh);
   window.addEventListener('focus', refresh);
   setInterval(refresh, 5000);
